@@ -10,6 +10,11 @@
 <meta property="og:description" content="Собери молнию, затем каплю. Одним разрядом ударь по всей стае и спаси гнездо за десять волн!">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://andreibohun-hash.github.io/obzhora/assets/obzhora-cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="900">
+<meta property="og:image:height" content="1200">
+<meta property="og:image:alt" content="Обжора и два малыша, молния и капля, у гнезда с тремя яйцами">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
@@ -348,6 +353,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .help .try{font-size:3.75cqw;color:#703751;font-weight:910}
 .help .bonus{display:flex;align-items:center;font-size:3.8cqw;gap:.45cqw}
 .help .bonus b{font-weight:990;margin-left:1.6cqw}
+.help button.bonus{width:100%;min-height:max(34px,10.4cqw);padding:1cqw 2cqw;border:2px solid #612947;
+  background:linear-gradient(#924071,#60254e);border-radius:3.4cqw;color:#fff4cb;box-shadow:inset 0 2px #ffc29266,0 2px #ce773a}
+.help button.bonus b{flex:1;font-size:3.95cqw;text-align:left;margin-left:2cqw}
+.help button.bonus>.icon:last-child{width:3.9cqw;color:#ffe295}
 .cookbook{width:100%;display:flex;flex-direction:column;gap:1.5cqw}
 .taste{display:flex;align-items:center;justify-content:flex-start;gap:2.2cqw;padding:.85cqw 1.8cqw .85cqw 1cqw;
   width:100%;min-height:13.6cqw;line-height:1.09;font-weight:780;color:#523449;
@@ -405,8 +414,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .help .reverse{padding:1.55cqw}
 .help .reverse .pic{width:7.1cqw;height:7.1cqw}
 @media(max-aspect-ratio:9/18){.tabs button{min-height:40px}}
-@media(min-aspect-ratio:9/17){
+/* Высота книги зависит от пропорций самой игры, включая отступы экрана телефона. */
+@container(min-aspect-ratio:20/41){
   #overlay.help .panel{gap:1.38cqw;padding:3.1cqw 3.9cqw}
+  #overlay.help .panel:has(button.bonus){gap:1.1cqw;padding-block:2.6cqw}
+  .cookbook{gap:1.1cqw}
+  .shelf0 .taste{min-height:12.2cqw;padding-block:.61cqw}
   .help .reverse{padding:1.1cqw;gap:.45cqw}
   .help .btn{min-height:11.5cqw;font-size:4.9cqw;padding-block:2.1cqw}
   .help .text{min-height:10cqw}
@@ -2386,6 +2399,7 @@ function helpHTML(){
   const subtitle=['Коснись малышей, потом цели.<br>Или проведи одним пальцем.',
     'Те же малыши в другом порядке<br>бьют по другой форме стаи.',
     'Коснись жука в золотом кольце,<br>потом любого врага.'][tab];
+  const bonus=icon('star').repeat(CFG.SUPER.STARS)+'<b>3 комбо дают суперзалп</b>';
   return `<h2>${title}</h2><nav class="tabs">${nav}</nav><p>${subtitle}</p>
     ${tab===0?'<div class="reverse">Последний вылетает первым'+
       '<div class="orders" aria-label="Подбери молнию и каплю. Вылетят капля и молния">'+
@@ -2393,7 +2407,7 @@ function helpHTML(){
     <p class="try">${live?(tab===2?'Пойманный жук пробивает любой щит':'Собирай в порядке на картинке'):'Нажми на приём, чтобы попробовать'}</p>
     <div class="cookbook shelf${tab}">${bookShelf[tab].map(row).join('')}</div>
     ${tab===2?'<p class="bonus"><b>Жуки пробивают щит босса</b></p>':
-      '<p class="bonus">'+icon('star').repeat(3)+'<b>3 комбо дают суперзалп</b></p>'}
+      live?'<p class="bonus">'+bonus+'</p>':button('taste-super',bonus+icon('play'),'bonus','Попробовать суперзалп за три комбо')}
     ${live?'<p class="legal">Для отмены веди палец вниз на Обжору.</p>':tab?'':button('practice',icon('play')+' Три комбо подряд','btn')}
     ${live&&G.pauseFrom==='game'?button('resume','Продолжить','btn'):button('back',live?'К паузе':'Назад',live?'btn':'text')}`;
 }
@@ -2421,7 +2435,9 @@ function panelHTML(name){
     ${button('practice','Тренировка · 3 комбо','soft')}
     ${button('menu','Готово','btn')}`;
   if(name==='learned'&&G.lastTaste){
-    const key=lessonKey(G.lastTaste),rec=RECIPES[key];
+    const rec=G.lastTaste==='super'
+      ?{grab:'zw',name:'Суперзалп',tip:'Собери три звезды за комбо. Когда Обжора сияет, залп создаёт ударную волну'}
+      :RECIPES[lessonKey(G.lastTaste)];
     return `<span class="ribbon">Комбо получилось!</span>
       <div class="row">${Array.from(rec.grab,k=>snack(k)).join(icon('next'))}</div>
       <h2>${rec.name}!</h2><p>${rec.tip}.</p>
@@ -2658,6 +2674,7 @@ function start(i=0,fromSave=false,seed=CFG.SEED,tutor=''){
 function retry(){
   const s=G.s;
   if(G.coach){
+    if(s.superTrial){practice('taste','super');return;}
     if(s.showcase){begin(exhibit(s.showcase,s.runSeed),G.coach.mode);return;}
     if(G.coach.index>=5){
       const c=G.coach;
@@ -2691,6 +2708,15 @@ function unlock(on=true){
 // Имя режима отделяет первое прохождение от повтора из справки и отладки.
 function practice(mode='practice',wave=0){
   G.god=false;G.ai=null;G.speed=1;G.total=blank();G.devRun=true;
+  // Отдельная проба на первом строю из семи жуков. Опускаем его на шаг ниже учебной карточки.
+  if(wave==='super'){
+    const s=createState(0),groups=LEVELS[0].groups;
+    s.enemies=[];s.events=[];s.group=groups.findIndex(row=>row.length===CFG.FAN.length);
+    spawn(s,groups[s.group]);
+    for(const e of s.enemies){e.baseY+=CFG.SWARM_STEP;e.y=e.baseY;}
+    s.charge=CFG.SUPER.STARS;s.superTrial=true;
+    begin(s,mode);return;
+  }
   const one=Number.isInteger(wave)&&wave>0&&wave<=CFG.INTRO_WAVES;
   const special=Number.isInteger(wave)&&wave>CFG.INTRO_WAVES&&wave<=CFG.COACH.SEQUENCE.length;
   begin(one?createState(wave-1):special?exhibit(wave-1):practiceState(),mode);
@@ -2711,7 +2737,7 @@ function closeTutor(reason){
   if(!done)resetDrag();
   if(c.mode==='taste'&&reason!=='auto'){
     if(!done){returnToBook();return;}
-    G.lastTaste=c.index>=5?c.index+1:G.s.li+1;
+    G.lastTaste=G.s.superTrial?'super':c.index>=5?c.index+1:G.s.li+1;
     sound.play('clear');screen('learned');return;
   }
   if(rehearsal&&reason!=='auto'){
@@ -2753,7 +2779,7 @@ function act(key){
   else if(a==='practice'){G.lastTaste=0;practice();}
   else if(a==='taste'){
     if(G.screen==='help')G.bookFrom=G.pauseFrom;
-    practice('taste',+b);
+    practice('taste',b==='super'?b:+b);
   }
   else if(a==='book'){
     G.bookPage=+b;
@@ -2984,7 +3010,7 @@ function smile(open,t,teeth=false,lick=false){
   ctx.restore();
   if(lick)layer(3,base-5,1,1,.06+.11*sin(t*4.8),()=>blit('lick',0,0,38,53+4*sin(t*5)));
 }
-function expression(d,gaze,blink,ouch,aiming,pleased){
+function expression(d,gaze,blink,ouch,aiming,pleased,loaded){
   const ex=43*d,ey=-13;
   if(ouch||blink>.58||pleased){
     ctx.beginPath();
@@ -2999,7 +3025,7 @@ function expression(d,gaze,blink,ouch,aiming,pleased){
   layer(ex,ey,1,1-blink,0,()=>{
     blit('eye',0,0);
     blit('pupil',gaze.dx-d*3.1,gaze.dy);
-    if(G.s?.charge>=CFG.SUPER.STARS&&!G.ending)candyStar(gaze.dx-d*3.1,gaze.dy,14,.12*d);
+    if(loaded)candyStar(gaze.dx-d*3.1,gaze.dy,14,.12*d);
   });
   const a=aiming?1:0;
   ctx.beginPath();ctx.moveTo(ex-13*d,ey-39+a*11);
@@ -3016,7 +3042,8 @@ function drawHero(x,y,size,t,menu=false){
   const gaze=G.aim||prey||{x:210+sin(t*.91)*148,y:menu?240:170};
   const tilt=menu?-.052+idle*.025:clamp((gaze.x-210)*.0004,-.08,.08);
   const gulp=sin(chew*Math.PI),recoil=sin(fire*Math.PI);
-  const loaded=!menu&&s.charge===CFG.SUPER.STARS;
+  const loaded=!menu&&!G.ending&&s.status==='play'&&s.charge>=CFG.SUPER.STARS;
+  const power=loaded?chargePhase(t):null;
   const delight=!menu&&motion?sin(Math.PI*unit((G.now-G.joy)/.49)):0;
   const force=!menu&&motion?sin(Math.PI*unit((G.now-(G.superAt??-1))/.37)):0;
   const pet=menu&&motion?unit(1-(t-(G.petAt??-1))/.66):0;
@@ -3029,6 +3056,7 @@ function drawHero(x,y,size,t,menu=false){
   const lift=motion?recoil*(G.heavy?19:9)+force*5-gulp*6-15*delight-(loaded?5+idle*2:0)+(ball?9:0):0;
   const inhale=motion?gulp*.045-recoil*.036+delight*.044:0;
   layer(x,y+idle*2+lift-12*sin(Math.PI*pet),size*(1-inhale*.55),size*scaleY*(1+inhale),tilt+.045*sin(pet*7),()=>{
+    if(power)chargeLight(power,t);
     if(!menu&&has(s,'prism')){
       const colors=['#ffc634','#ff81b7','#c465ff','#66e4ff','#91fe99'];
       for(let j=0;j<5;j++){
@@ -3039,6 +3067,7 @@ function drawHero(x,y,size,t,menu=false){
       }
     }
     blit('hero',0,0);
+    if(power)layer(0,0,1,1,0,()=>blit('suncoat',0,0),power.coat);
     if(!menu&&has(s,'thorn'))for(const d of [-1,1]){
       layer(d*78,-53,.78,.85,d*.68,()=>{
         polygon([[-13,0],[0,-36],[14,0]],'#ffba26','#96572d',3);
@@ -3051,9 +3080,11 @@ function drawHero(x,y,size,t,menu=false){
         const w=ball?103:cheeks?77+full*8+9*gulp:56+full*6+9*gulp;
         const dx=d*(88+full*3),dy=32+(ball?2.2*sin(16*t+d):0);
         blit('puff',dx,dy,w,w);
-        if(cheeks||ball){
+        if(power)circle(dx,dy,w*.425,w*.425,'#ffb223','#fffbc1',3.3);
+        if(cheeks||ball||power){
           const grad=ctx.createRadialGradient(dx-w*.11,dy-w*.17,1,dx,dy,w*.43);
-          grad.addColorStop(0,'#fff6b8');grad.addColorStop(.28,'#ffb4a1');grad.addColorStop(1,'#ff6291cb');
+          grad.addColorStop(0,'#fff6b8');grad.addColorStop(.28,power?'#ffcd85':'#ffb4a1');
+          grad.addColorStop(1,power?'#ff7564':'#ff6291cb');
           circle(dx,dy,w*.406,w*.406,grad,'#fb81777d',2.5);
           circle(dx-w*.145,dy-w*.2,w*.093,w*.055,'#fff8e9ba');
         }
@@ -3063,9 +3094,10 @@ function drawHero(x,y,size,t,menu=false){
         if(ball)for(let i=0;i<3;i++)circle(dx+d*(10+7*i),dy+6-7*i,3.8,5.6,'#ff7785d5');
       }
     }
+    if(power)chargeSparks(power,t,!!(cheeks||ball||full));
     const twin=!menu&&has(s,'twin');
     layer(eye.dx*.9,eye.dy*.65,1,1,0,()=>{
-      for(const d of [-1,1])expression(d,eye,wink,ouch,!!G.aim,happy);
+      for(const d of [-1,1])expression(d,eye,wink,ouch,!!G.aim,happy,loaded);
       const ox=twin?-36:0;
       const mouth=(small=false)=>{
         if(fire>.05||full||chew>.45){
@@ -3145,7 +3177,6 @@ function warmNest(t,menu=false){
     shadow(x,y+off+25*k,k*25);
     sprite('egg',x,y+off-hit*14,k,a+sin(t*32)*.27*hit);
   }
-  if(!menu)chargeLight(G.s,t);
   drawHero(210,menu?382:667,menu?1.18:.766,t,menu);
   if(!hatching)for(let j=0;j<family;j++){
     const x=menu?[59,357,210][j]:[63,357][j];
@@ -3476,22 +3507,107 @@ function candyStar(x,y,r,spin=0,lit=true){
   });
 }
 const prizePos=count=>({x:210+34*(count-2),y:count===2?741:738});
-function chargeLight(s,t){
-  if(s.charge<CFG.SUPER.STARS||G.ending||G.coach)return;
-  const pulse=motion?.5+.5*sin(t*8):.7;
-  halo(210,685,175,'#ffac16',.85);
-  halo(210,671,128,'#fff7a1',.8);
-  for(let i=0;i<17;i++){
-    const a=3.12+3.18*(i+.1)/17,d=120+18*sin(t*4.2+i);
-    const x=210+cos(a)*(d+24),y=713+sin(a)*d*.75;
-    const c=ctx.createLinearGradient(210,702,x,y);
-    c.addColorStop(0,'#fff784');c.addColorStop(.7,'#fff9918a');c.addColorStop(1,'#fffabc00');
-    polygon([[210+cos(a-.19)*82,702+sin(a-.19)*55],[x,y],
-      [210+cos(a+.19)*82,702+sin(a+.19)*55]],c);
+// Ореол следует за корпусом, включая наклон и прыжки. Из альфа-канала героя
+// один раз строим золотой ободок и освещённую кожу. В кадре нет чтения пикселей.
+function makeChargeArt(){
+  const {img,w,h}=sprites.hero,d=2,pad=64;
+  const skin=canvasOf(w*d,h*d),a=skin.getContext('2d',{willReadFrequently:true});
+  a.drawImage(img,0,0,skin.width,skin.height);
+  const coat=a.getImageData(0,0,skin.width,skin.height),rgba=coat.data;
+  for(let i=0;i<rgba.length;i+=4){
+    if(!rgba[i+3])continue;
+    const r=rgba[i],g=rgba[i+1],b=rgba[i+2];
+    // Сохраняем объём, пятнышки и блики. На рожках и зелёном хохолке остаётся родной цвет.
+    const mint=unit((g-r)/27)*unit((b+12-r*.66)/48);
+    const v=(.21*r+.67*g+.12*b)/255;
+    rgba[i]=r+(Math.min(255,131+v*210)-r)*mint;
+    rgba[i+1]=g+(Math.min(254,12+v*264)-g)*mint;
+    rgba[i+2]=b+(23+188*v**4-b)*mint;
   }
+  a.putImageData(coat,0,0);
+  sprites.suncoat={img:skin,w,h};
+  const mask=canvasOf(w*d,h*d),m=mask.getContext('2d');
+  m.drawImage(skin,0,0);
+  m.globalCompositeOperation='source-in';
+  const rim=canvasOf((w+pad*2)*d,(h+pad*2)*d),g=rim.getContext('2d');
+  const edge=(tint,r,n,blur=0)=>{
+    m.fillStyle=tint;m.fillRect(0,0,mask.width,mask.height);
+    g.shadowColor=tint;g.shadowBlur=blur*d;
+    for(let i=0;i<n;i++){
+      const a=i*2*Math.PI/n;
+      g.drawImage(mask,Math.round((pad+r*cos(a))*d),Math.round((pad+r*sin(a))*d));
+    }
+  };
+  edge('#ff8c09',0,2,40);
+  edge('#fff72f',0,2,21);
+  edge('#ffbe10',9,20);
+  edge('#fffed0',5,16);
+  sprites.sunrim={img:rim,w:rim.width/d,h:rim.height/d};
+}
+// Уже в момент начисления звезды меняем цвет. К её приземлению в гнездо лучи расправляются.
+function chargePhase(t){
+  const final=G.fx.findLast(f=>f.name==='star'&&f.count===CFG.SUPER.STARS);
+  const age=final?G.now-final.at:1;
+  const flash=motion?sin(Math.PI*unit(age/fxLife.star))**2:0;
+  const pulse=motion?.5+.5*sin(t*Math.PI*2/1.14):.75;
+  return {flash,pulse,coat:Math.min(1,.97+.03*pulse+.03*flash)};
+}
+// Золотое пламя разворачивается по бокам. В центре оставляем свободными лицо и траекторию.
+function chargeLight({pulse,flash},t){
+  const size=1+.09*pulse+.18*flash;
+  layer(0,18,1.34*size,.84*size,0,()=>{
+    const fire=ctx.createRadialGradient(0,0,55,0,0,192);
+    fire.addColorStop(0,'#fffdae');fire.addColorStop(.42,'#fff12ef5');
+    fire.addColorStop(.72,'#ffa00bc2');fire.addColorStop(1,'#ff760000');
+    circle(0,0,192,192,fire);
+  },.78+.22*pulse);
   for(const d of [-1,1]){
-    star(210+139*d,667+sin(t*3)*6,12+pulse*5,'#fffbb0',t*.35);
-    star(210+115*d,631+sin(t*6)*4,8+pulse*4,'white',t*.25);
+    layer(d*82,45,d*size,size,0,()=>{
+      const lift=sin(t*5+d)*10;
+      const flame=ctx.createLinearGradient(0,0,47,-136);
+      flame.addColorStop(0,'#fffba5');flame.addColorStop(.32,'#fff537');
+      flame.addColorStop(.68,'#ffad0f');flame.addColorStop(1,'#ff631588');
+      ctx.beginPath();ctx.moveTo(-26,22);
+      ctx.quadraticCurveTo(93,56,143,-27-lift);
+      ctx.quadraticCurveTo(125,-21,94,-24);
+      ctx.quadraticCurveTo(123,-56,125,-107+lift);
+      ctx.quadraticCurveTo(112,-87,70,-80);
+      ctx.quadraticCurveTo(82,-125,45,-145-lift);
+      ctx.quadraticCurveTo(52,-112,7,-90);ctx.lineTo(-38,-73);ctx.closePath();
+      ctx.fillStyle=flame;ctx.fill();ctx.strokeStyle='#fffb94';ctx.lineWidth=2.7;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-6,13);ctx.quadraticCurveTo(66,19,108,-12);
+      ctx.lineTo(58,-17);ctx.quadraticCurveTo(86,-46,92,-73+lift*.6);
+      ctx.quadraticCurveTo(66,-54,36,-55);ctx.quadraticCurveTo(50,-77,36,-104);
+      ctx.lineTo(-15,-74);ctx.closePath();
+      ctx.fillStyle='#fffee2';ctx.fill();
+    });
+  }
+  blit('sunrim',0,0);
+}
+// Искры проходят мимо ушей и щёк. Блик держится на кончике каждого рога.
+function chargeSparks({pulse,flash},t,full){
+  for(const d of [-1,1]){
+    const x=d*71,y=-97;
+    halo(x,y,32+pulse*10,'#fff32b',.64);
+    star(x,y,9+6*pulse+flash*6,'#fffff8',.22*d);
+    // Золотая полоса пробегает от лап к рогам. С включённым сокращением движения свет постоянный.
+    const u=motion?(t/1.14+.5)%1:.54;
+    const edge=sin(Math.PI*u),sy=78-u*144,sx=d*(112-29*(2*u-1)**2);
+    halo(sx,sy,62,'#fff15b',(.62+.19*flash)*edge);
+    star(sx,sy,17*edge,'#fffed9',-.28*d);
+    const x1=d*(full?133:111),y1=31+sin(5*t+d)*6;
+    halo(x1,y1,23,'#fff738',.7);
+    star(x1,y1,12+5*pulse+flash*11,'#ffffff',-.22*d);
+    for(let j=0;j<5;j++){
+      const u=(t*.77+.2*j+(d>0?.11:0))%1;
+      const a=sin(u*Math.PI);
+      const px=d*(141+42*sin(4*u+j*7.7+d)**2+15*flash);
+      const py=53-163*u;
+      if(j%2){
+        halo(px,py,22,'#ffdc2f',a);
+        star(px,py,18*a,'#ffe637',.16*d);star(px,py,13*a,'#ffffff',.16*d);
+      }else circle(px,py,3.8*a,4.7*a,'#fffaac','#fff',1.8*a);
+    }
   }
 }
 function drawCharge(s,t){
@@ -4421,6 +4537,7 @@ function tutorCopy(s,c){
   const first=c.index===0,catching=c.index===2,spring=c.index===3,fire=c.index===4,aimed=!!G.aim;
   if(c.phase==='flight'){
     const dt=s.t-c.base;
+    if(s.superTrial&&dt>=CFG.FLIGHT+CFG.GAP)return ['Суперзалп!','Золотая волна накрыла стаю'];
     if(catching)return dt<CFG.FLIGHT?['Пружинка сильнее на 35%','Пойманный жук усилил залп']:
       c.solo?['Вот это прыжок!','Жук усиливает весь залп на 35%']:['Пружинка отскакивает','Бей по льду, чтобы расколоть его'];
     if(spring)return ['Пружинка отскакивает','Один малыш бьёт сразу по троим'];
@@ -4439,6 +4556,8 @@ function tutorCopy(s,c){
   }else if(spring){
     title=next!==null?'Возьми пружинку':aimed?'Отпусти!':'Веди на среднего врага';
     sub=next!==null?'Отпусти на среднем враге':'Она отскочит к соседям';
+  }else if(s.superTrial&&!s.picks.length){
+    title='Суперзалп готов!';sub='Нажми молнию, каплю и стаю';
   }else if(!s.picks.length){
     title=first?'Молния, затем капля':fire?'Молния, затем перчик':'Лёд, затем капля';
     sub=first?'Нажми по очереди или проведи пальцем':fire?'Взорви перчик разрядом':'Заморозь лужу и отбрось врагов';
@@ -4981,6 +5100,9 @@ document.addEventListener('visibilitychange',()=>document.hidden?suspendGame():s
 document.addEventListener('freeze',suspendGame);
 window.addEventListener('pagehide',suspendGame);
 function debugScreen(name){
+  if(name==='super'){
+    G.bookFrom='menu';G.bookPage=0;practice('taste','super');return;
+  }
   if(name==='hunt'||name==='pairs'){
     G.bookFrom='menu';G.bookPage=name==='hunt'?2:1;
     practice('taste',name==='hunt'?6:7);return;
@@ -5061,7 +5183,7 @@ async function boot(){
   fit();
   paintings();makeHero();makeGear();makeNest();makeIcons();makeLogo();
   await Promise.all([...pending,document.fonts.load('1000 32px Nunito','Обжора 123')]);
-  sliceCast();lightArena();makeTabIcon();
+  sliceCast();lightArena();makeChargeArt();makeTabIcon();
   G.ready=true;
   const hash=location.hash.slice(1);
   debugScreen(hash||'menu');
