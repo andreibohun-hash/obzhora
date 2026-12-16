@@ -1380,7 +1380,8 @@ function pinHit(s,q,e,p,side){
     }
   }
   if(q.spice==='p'||q.spice==='z'){
-    const a=closest(s,p,j=>j!==e&&dist(j,p)<102&&Math.abs(j.x-lane(q,j.y))>p.r);
+    // Вспышка не открывает купол. Оставляем его для самого шара или сбитой кегли.
+    const a=closest(s,p,j=>j!==e&&!j.ward&&dist(j,p)<102&&Math.abs(j.x-lane(q,j.y))>p.r);
     if(a){
       damage(s,a,CFG.BLAST*q.power,true);
       if(!q.struck.some(h=>h.id===a.id))q.struck.push({id:a.id,x:a.x,y:a.y});
@@ -1410,7 +1411,7 @@ function rollTick(s,q){
   if(q.rainbow)rainbowHit(s,q);
 }
 function rainbowHit(s,q){
-  const group=affected(s,q,CFG.HUNT.SYRUP);
+  const group=affected(s,q,CFG.HUNT.SYRUP).filter(e=>guardCheck(s,e,null));
   for(const e of group)damage(s,e,CFG.BLAST*q.power,true);
   combo(s,q,'rainbow',group);
 }
@@ -3208,7 +3209,7 @@ function clearFX(){
   G.fx=[];
 }
 function effect(e){
-  let repeatFX=false;
+  let repeatFX=false,missedPulse=false;
   if(e.name!=='volley'&&fxLife[e.name]){
     const f={...e,end:e.at+fxLife[e.name],logged:!G.silent};
     if(f.name==='eat'){f.at=G.scene;f.end=f.at+fxLife.eat;}
@@ -3217,6 +3218,7 @@ function effect(e){
     if(f.volley&&(f.ids||f.hits)){
       f.touched=G.fx.findLast(a=>a.volley===f.volley&&a.touched)?.touched||new Set();
       for(const id of f.ids||f.hits.map(a=>a.id))f.touched.add(id);
+      missedPulse=f.name==='pulse'&&!f.touched.size;
     }
     if(f.name==='combo'&&f.hits.length){
       // Дубль от второго рта остаётся настоящим попаданием, но одна и та же
@@ -3239,7 +3241,10 @@ function effect(e){
   switch(e.name){
     case 'star':sound.play('sparkle',e.count);break;
     case 'super':G.superAt=e.at;sound.play('power');buzz([14,18,14]);break;
-    case 'pulse':G.joy=e.at;G.shake=e.at+.28;sound.play('victoryPop');buzz([24,26,34]);break;
+    case 'pulse':
+      G.shake=e.at+.28;
+      if(!missedPulse){G.joy=e.at;sound.play('victoryPop');buzz([24,26,34]);}
+      break;
     case 'rupture':sound.play('crack');G.shake=G.now+.26;G.joy=G.now;buzz([16,25,30]);break;
     case 'warn':sound.play('boss');buzz([14,42,18]);break;
     case 'shell':sound.play('boss');break;
@@ -3639,6 +3644,7 @@ function feedback(t){
     if(!pulse&&(f.charged||f.repeat))continue;
     const u=unit((G.now-f.at)/fxLife[f.name]),v=1-u;
     const hits=pulse||f.type==='bounce'?f.touched.size:(f.targets?.size??f.hits.length);
+    if(pulse&&!hits)continue;
     const strong=pulse||hits>=4;
     const n=pulse?'СУПЕР!':f.type==='bowl'&&hits>=9?'СТРАЙК!':f.type==='catch'?'ХРУМ!':RECIPES[f.type].name+'!';
     const labelText=n+(hits>1?' ×'+hits:'');
