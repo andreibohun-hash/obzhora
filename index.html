@@ -330,6 +330,53 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .help .guide{gap:.7cqw}
   .help .guide img{height:9.55cqw;width:9.55cqw}
 }
+/* Когда рот пуст, под гнездом один рецепт в порядке сбора.
+   При первом касании он уступает место фактической очереди выстрелов. */
+#salvo.plan{padding:.75cqw 2.8cqw;gap:1.55cqw;border:2px solid #674252;
+  background:linear-gradient(180deg,#403356,#211d42);box-shadow:0 .7cqw #412131,inset 0 1px #ffffff47}
+#salvo.plan .cell{background:#ffefb366;border:1px solid #ffe4a3;overflow:visible}
+#salvo.plan img{width:9cqw;height:9cqw}
+#salvo.plan strong{font-size:3.85cqw;color:#fff4d8;letter-spacing:-.05em;margin-right:.45cqw}
+#salvo.plan b{font-size:4cqw;font-weight:1000;border-left:1.5px solid #fffc;padding-left:2cqw;line-height:1.12}
+#salvo.plan .icon{width:4cqw;color:#ffdf60}
+#salvo.power{background:linear-gradient(#ff8344,#ca3249);border-color:#ffe888;
+  box-shadow:0 0 0 .45cqw #6f233d,0 0 4cqw #ffc600ab,inset 0 .38cqw #fff6;color:white}
+@media (prefers-reduced-motion:no-preference){#salvo.power{animation:throb .72s ease-in-out infinite alternate}}
+@keyframes throb{to{box-shadow:0 0 0 .45cqw #6f233d,0 0 4cqw #fff670,inset 0 .52cqw #fff9}}
+/* Каждый рецепт можно попробовать отдельно из меню. В бою книга останавливает время. */
+#overlay.help .panel{gap:2.4cqw;padding:4cqw 4.2cqw}
+.help .try{font-size:3.75cqw;color:#703751;font-weight:910}
+.help .bonus{display:flex;align-items:center;font-size:3.8cqw;gap:.45cqw}
+.help .bonus b{font-weight:990;margin-left:1.6cqw}
+.cookbook{width:100%;display:flex;flex-direction:column;gap:1.5cqw}
+.taste{display:flex;align-items:center;justify-content:flex-start;gap:2.2cqw;padding:.85cqw 1.8cqw .85cqw 1cqw;
+  width:100%;min-height:13.6cqw;line-height:1.09;font-weight:780;color:#523449;
+  background:linear-gradient(110deg,#ffdf71,#fffbee 52%);border-radius:3.4cqw;
+  border:.43cqw solid #915645;box-shadow:0 1.5px #8c594a,inset 0 .47cqw #fff9}
+.taste.ice{background:linear-gradient(110deg,#75e5ff,#f9ffff 52%)}
+.taste.bounce{background:linear-gradient(110deg,#ffadda,#fff7f9 52%)}
+.taste.hot{background:linear-gradient(110deg,#ffaf68,#fff5e3 52%)}
+.taste.wild,.taste.catch{background:linear-gradient(110deg,#a4f5c2,#fdffeb 52%)}
+.taste .ingr{display:flex;align-items:center;justify-content:center;flex-shrink:0;gap:.55cqw;width:26.3cqw}
+.taste .ingr .pic{width:10.1cqw;height:10.1cqw;filter:drop-shadow(0 1.4px 1.4px #441c4a4b)}
+.taste .ingr .icon{width:3.8cqw;height:4cqw}
+.taste .wild img{background:#fffaac;border:.55cqw solid #f59a22;border-radius:50%;box-shadow:0 0 0 .55cqw #fff8cc}
+.taste .rname{text-align:left;flex:1;font-size:3.23cqw;letter-spacing:-.02em;color:#604357}
+.taste b{display:block;color:#44223c;font-size:4.34cqw;font-weight:1000;margin-bottom:.5cqw;letter-spacing:-.02em}
+.taste>.icon{width:3.7cqw;height:4.8cqw;color:#985134}
+#salvo.plan .more{color:#ffefc3;display:flex}
+#salvo.plan .more .icon{height:5cqw;width:5cqw;color:#ffe9bb}
+#salvo.plan .more{border-left:1px solid #fff3;padding-left:1.5cqw}
+@container(max-height:690px){
+  #overlay.help .panel{gap:1.68cqw;padding:3.25cqw 3.9cqw}
+  .help .try{font-size:3.55cqw}
+  .help h2{font-size:7.3cqw}
+  .cookbook{gap:1.1cqw}
+  .taste{min-height:12.2cqw;padding-block:.61cqw}
+  .taste .rname{font-size:3.3cqw}
+  .taste b{font-size:4.08cqw}
+  .help .btn{min-height:11.2cqw}
+}
 </style>
 </head>
 <body>
@@ -351,6 +398,16 @@ const CFG = {
   SLOTS:[[52,565],[131,555],[210,550],[289,555],[368,565]], // места малышей
   GRAB:32, DRAG:10,              // радиус подбора и порог жеста (px)
   SNAP:25,                       // запас наведения вокруг тела
+  INTRO_WAVES:5,                 // первые пять волн добавляют по одному приёму
+  FIXED_ROW:3,                   // первые три волны учат знакомым движениям
+  SUPER:{STARS:3, RADIUS:190, DAMAGE:11, KICK:36, STOP:.16}, // ударная волна за три комбо
+  STAGGER:.078,                  // короткая остановка стаи на сильном попадании
+  STRAY:74,                      // дальность подхвата пружинки при промахе
+  CATCH_FROM:4, PEPPER_FROM:5,    // на какой волне встречаем живую добычу и перчик
+  AIM_BREATH:1.75, FOCUS:.23,     // вдох замедляет бег стаи во время подбора, секунды и доля скорости
+  LIGHT_GRAB:45, LIGHT_SNAP:85,  // увеличенное касание и наведение для первой поляны
+  FAN:[[-116,-18],[-57,0],[0,12],[57,0],[116,-18],[-29,-48],[29,-48]], // крайние цели для суперзалпа
+  SWARM_STEP:54, SWARM_ROWS:3,    // шаг строя и размер ряда для плотных групп
   SNACK_EVERY:2,                 // интервал между попытками добавить съедобного налётчика
   SNACK_LIMIT:2,                 // максимум живых приманок одновременно
   SNACK_SCORE:20,                // очки за перехват до учёта серии
@@ -363,30 +420,32 @@ const CFG = {
   BOUNCE:.195, REACH:240,        // длительность и дальность отскока
   TICK:120,                      // единая частота проверки событий
   COACH:{                          // режиссура только вводной серии
-    SEQUENCE:[[1,2],[3,2],[5]],   // молния-капля, лёд-капля, налётчик
+    SEQUENCE:[[1,2],[3,2],[5],[0],[1,0]], // гроза, каток, жук, отскок, перчик
+    WAVE:[0,1,3,2,4],              // ровно один новый жест на волну
+    TRAINING:['bbb','bb','b/b','bbb'], // отдельная поляна «Три комбо» в справке
     LEAD:.6, SETTLE:.39,          // покажем стаю после приземления
     RX:107, RY:82,                // область привязки учебного прицела
     HIT:.67, SLOW:.5, NEXT:1.28,  // замедление на время попаданий
     FINISH:1.07,                  // дождаться отскока и раскола
-    SHOW:1.5, ERA:2               // задержка повтора жеста и версия урока
+    SHOW:1.5, ERA:3               // задержка повтора жеста и версия урока
   },
   LESSON_HP:11,                  // вторая пара переживает заморозку и скользит
   STOCK:9, REST:2,               // прочность гнезда и лечение между волнами
-  STREAK:2.7,                    // окно серии
+  STREAK:4.2,                    // окно серии
   WATER:81, DRY:3.8,             // радиус и жизнь лужи
   SHOCK:8, ICE_TIME:3.3,         // урон по воде и длительность катка
-  PUSH:46,                       // путь скольжения назад
+  PUSH:58,                       // путь скольжения назад
   FUSE:1.05, BLAST:8,            // задержка и урон перца
   CRACK:5,                       // добавка за раскол катка
   ARMOR:.38,                     // доля прямого урона по панцирю
   HARD:1.62,                     // прочность в повторном испытании
   MAX_EMPTY:1.41,                // максимум до следующей стаи на пустом поле
-  WAVE_HP:.135,                  // прирост прочности за волну
+  WAVE_HP:.112,                  // прирост прочности за волну
   WAVE_SPEED:.047,               // ускорение за волну
-  RUSH:3.3, CHARGE:.85,          // множитель ускорения и рывок по сигналу
+  RUSH:2.65, CHARGE:.74,          // множитель ускорения и рывок по сигналу
   HATCH:2.8,                     // длительность вылупления после последней волны
   PULL:145, BOOST:1.3,           // дальность языка и бонус Радужного вкуса
-  ECHO:270,                      // предел дальности второго рта
+  ECHO:270, ECHO_LOCK:54,        // второй рот ищет новую цель только рядом с попаданием первого
   DANGER:84,                     // предупреждение у гнезда
   SEED:4758, RUN_STEP:3571,      // первая раскладка и сдвиг для следующего забега
   BOT:{ skilled:[1.41,.2,16], swipe:[1.43,.2,26], novice:[1.64,.31,30], random:[1.38,.35,0] }, // период, разброс времени и прицела
@@ -399,7 +458,7 @@ const FOOD = {
   z:{name:'Молния', r:44, dmg:4.5, tip:'поразит всех в соединённых лужах.'},
   w:{name:'Капля', r:CFG.WATER, dmg:1.5, tip:'оставляет лужу. Пусть вылетит первой.'},
   i:{name:'Лёд', r:50, dmg:4, tip:'замедляет стаю. На луже получится каток.'},
-  s:{name:'Пружинка', r:43, dmg:5, tip:'отскакивает дважды и сбивает панцирь.'},
+  s:{name:'Пружинка', r:43, dmg:6.2, tip:'отскакивает дважды и сбивает панцирь.'},
   p:{name:'Перчик', r:72, dmg:2, tip:'взорвётся через секунду. Молния удвоит взрыв.'}
 };
 // Ряд отрядов задаёт ритм боя. Пробел отделяет группы, / разделяет фланги.
@@ -409,25 +468,27 @@ const FOES = {
   f:{name:'Шустрик', hp:4, speed:43, r:19, hit:1},
   t:{name:'Латник', hp:12, speed:21, r:28, hit:2, armor:true},
   d:{name:'Двойник', hp:10, speed:25, r:25, hit:1},
-  h:{name:'Улей', hp:11, speed:20, r:25, hit:2, cast:5.8},
+  h:{name:'Улей', hp:11, speed:20, r:25, hit:2, cast:6.45},
   r:{name:'Трубач', hp:13, speed:18, r:26, hit:2, cast:3.55},
   a:{name:'Крошка', hp:3, speed:33, r:15, hit:1},
   M:{name:'Мохнатый папа', hp:124, speed:7.6, r:44, hit:99, boss:true, cast:5.3},
-  Q:{name:'Баронесса Жу', hp:179, speed:6.8, r:46, hit:99, boss:true, cast:5.6},
+  Q:{name:'Баронесса Жу', hp:179, speed:6.15, r:46, hit:99, boss:true, cast:6.9},
   K:{name:'Царь Хрум', hp:274, speed:5.7, r:49, hit:99, boss:true, cast:6.5, armor:true}
 };
+// Темп на уровне задают промежуток между входами, скорость шага, передышка
+// на чистом поле и раскладка листьев. Точка в раскладке — ещё нет листа.
 const LEVELS = [
-  ['Первый хруст',3.15,'bbb bb b/b bbb bb f bbb b/f bbb bb f/b bbb bbb f/f bbb b/bb fbb bbb bb/f bbb'],
-  ['Быстрые лапки',2.92,'f/f bbb bff b/b ff bbb b/fb bbb f/f bfb bbb bb/b ff bbb f/bf bbb fb/f bbb ff/f bbb ff/bb fbf'],
-  ['Мохнатый папа',2.84,'t btb ff t/b bbb tb f/f tbb b/bf btb f/ff tb M bb f t b/f bbb t ff btb f/f'],
-  ['Перечная роща',2.7,'d dbb f/f t/b bd bfb d/d ff bbb td f/fb dbb t/t bbb db/f ff tbb dbd f/f t/df bd d/f tbb t/ff'],
-  ['Рой в цвету',2.54,'h hb ff btb f/d bb/h tbb bd fbf h/h t/bb df bbb h/f tbt ff/f hdb b/fb dt h/t fbf tbb ff/ff hbf hb/d'],
-  ['Баронесса Жу',2.56,'hb f/f btb d/f hbb t/t df bbb h/d fff d/d hf f/ff tb/Q bb f f/f t bbb d h ff db fb t'],
-  ['Смена караула',2.48,'r/t fff h/bb td ff/b brb d/h fff tt hff r/bd dbb h/h f/ff tb trt h/b d/d ff t/r bf/bb ff/d tbb ff/ff t/hh dft'],
-  ['Две тропы',2.43,'dd/bb ff/f r/t tbb d/b h/ff btb f/fb tr d/d fff t/bb h/br dtt f/f bb/t h/d f/ff ddb r/t hff d/bf tbt f/bb tr/df ff/ff h/t'],
-  ['Сладкая засада',2.36,'h/d tbt df/ff hbf t/r ddb f/ff thb df/b h/r tbd ff/f btb h/dt ffb r/df ttb h/bf dd f/ff tt/bb r/ft ddb h/h tf/ft fff/d trt th/f'],
-  ['Царь Хрум',2.45,'trt f/df hh t/d ff/f tdb rb f/fh t/tt d/f K bb/f h tt df ff/b r t/b d/d fff btb t/f h/fb dd f/ff brb h/t trt']
-].map(([name,gap,pattern],i)=>({n:i+1,name,gap,groups:pattern.split(' ')}));
+  ['Первый хруст',5.75,.52,1.87,'.zw..','bbb bbb bbbb bbbbbbb bbb bbbb bbb bbbbbbb bbb bbbbb bbb bbbbbbb'],
+  ['Ледяная горка',4.95,.58,1.81,'.zwi.','bb bbb bbbb bb fff bbb bfb bbb ff bbbb bbb bbf bbb b/b bbbb bbbbf'],
+  ['Мохнатый папа',4.15,.66,1.78,'szwis','aaa bbb t btb ff t/b bbb tb f/f tbb b/bf btb M bb f t b/b bbb t ff btb'],
+  ['Лови жука',3.84,.71,1.68,'szwis','aa/b dbb f/f t/b bd bfb d/d ff bbbb td f/fb dbb t/t bbb db/f ff tbb dbd t/df'],
+  ['Перечная роща',3.64,.74,1.65,'pzwis','bbbbb btb hb ff f/d bb/h tbb bd fbf h/h t/bb df bbb h/f tbt ff/f hdb dt h/t fbf hbb'],
+  ['Баронесса Жу',3.53,.76,1.6,'pzwis','hb f/f btb d/f hbb t/t df bbb h/d fff d/d hf tb/Q bb f/f t bbb d h ff db fb t'],
+  ['Смена караула',3.44,.74,1.56,'pzwis','r/t fff h/bb td ff/b brb d/h tt hff r/bd dbb h/h f/ff tb trt h/b d/d t/r bf/bb ff/d tbb dft'],
+  ['Две тропы',3.32,.77,1.54,'pzwis','dd/bb ff/f r/t tbb d/b h/ff btb f/fb tr d/d t/bb h/br dtt bb/t h/d f/ff ddb r/t hff d/bf tbt tr/df h/t'],
+  ['Сладкая засада',3.24,.8,1.5,'pzwis','h/d tbt df/ff hbf t/r ddb f/ff thb df/b h/r tbd ff/f h/dt ffb r/df ttb h/bf dd tt/bb r/ft ddb h/h tf/ft trt th/f'],
+  ['Царь Хрум',3.12,.82,1.46,'pzwis','trt f/df hh t/d ff/f tdb rb f/fh t/tt K bb/f h tt df ff/b r t/b d/d btb t/f h/fb dd f/ff brb h/t trt']
+].map(([name,gap,pace,rest,row,pattern],i)=>({n:i+1,name,gap,pace,rest,row,groups:pattern.split(' ')}));
 
 const MUT = {
   tongue:['Цепкий язык','Стягивает врагов к точке удара при каждом залпе.','tongue'],
@@ -465,7 +526,7 @@ const waterRadius = s=>CFG.WATER * (has(s,'lake') ? 4/3 : 1);
 const reach = (s,k)=>k==='w' ? waterRadius(s) : FOOD[k].r;
 function options(s){
   if(!s.li && !s.build.length) return ['tongue','cheeks','twin'];
-  const list = Object.keys(MUT).filter(k=>!has(s,k) && (k!=='soup' || s.li>=2));
+  const list = Object.keys(MUT).filter(k=>!has(s,k) && (k!=='soup' || s.li+2>=CFG.PEPPER_FROM));
   const rnd = mulberry32(s.runSeed+s.li*51+s.build.reduce((n,k)=>n+Object.keys(MUT).indexOf(k)*201,0));
   const choices = [];
   if([2,4,6].includes(s.li)){
@@ -475,15 +536,26 @@ function options(s){
   while(choices.length<3) choices.push(...list.splice(Math.floor(rnd()*list.length),1));
   return choices;
 }
-function createState(li=0,build=DEFAULT_BUILD.slice(0,li),hp=null,hard=false,runSeed=CFG.SEED){
+function createState(li=0,build=DEFAULT_BUILD.slice(0,li),hp=null,hard=false,runSeed=CFG.SEED,practice=false){
   const level=LEVELS[li], seed=runSeed+li*1357;
   const s={li,seed,runSeed,hard,build:[...build],status:'play',hp,t:0,tick:0,id:0,group:0,next:0,
     enemies:[],shots:[],zones:[],bombs:[],slots:[],picks:[],events:[],refills:0,
+    charge:0,supers:0,chargedVolley:0,stopUntil:0,
     score:0,streak:0,best:0,kills:0,volley:0,combos:0,catches:0,hurt:0,until:0,guard:build.includes('thorn')};
   s.hp=hp??maxHp(s);
-  s.slots=CFG.SLOTS.map(([x,y],j)=>({x,y,k:(li>=3?'izwsp':li?'sizww':'szwis')[j],ready:0}));
-  spawn(s,level.groups[0]);
+  s.practice=practice;
+  s.focusUntil=0;
+  const row=practice?'szwis':level.row;
+  s.slots=CFG.SLOTS.map(([x,y],j)=>{
+    if(!practice&&!li) {x=j===1?150:j===2?270:x;y=550;}
+    if(li===1){x=210+(j-2)*102;y=552;}
+    return {x,y,k:row[j],ready:0,hidden:row[j]==='.'};
+  });
+  spawn(s,(practice?CFG.COACH.TRAINING:level.groups)[0]);
   return s;
+}
+function practiceState(seed=CFG.SEED){
+  return createState(0,[],null,false,seed,true);
 }
 function nextState(s,key){
   if(s.status!=='clear'||s.li+1>=LEVELS.length||!options(s).includes(key)) return null;
@@ -494,50 +566,64 @@ function enemy(s,k,x,y){
   const f=FOES[k], scale=f.boss?1:1+CFG.WAVE_HP*s.li;
   const hp=Math.round(f.hp*scale*(s.hard?CFG.HARD:1));
   const e={id:++s.id,k,x,y,hp,max:hp,r:f.r,boss:!!f.boss,armor:!!f.armor,
-    born:s.t,baseX:x,baseY:y,start:s.t,speed:f.speed*(1+CFG.WAVE_SPEED*s.li),
+    born:s.t,baseX:x,baseY:y,start:s.t,speed:f.speed*(1+CFG.WAVE_SPEED*s.li)*(s.practice||s.hard?1:LEVELS[s.li].pace),
     cast:s.t+(f.cast||Infinity),freeze:0,slow:0,slide:0,flash:-1,dash:0};
   s.enemies.push(e);
   return e;
 }
 function spawn(s,code){
   const g=s.group++, rng=mulberry32(s.seed+g*43), sides=code.split('/');
-  const school=!s.li&&!g, skating=!s.li&&g===1;
+  const school=!s.li&&!g, skating=s.practice&&g===1;
+  const opening=!s.practice&&!g&&s.li<CFG.INTRO_WAVES;
+  const wide=!s.practice&&s.li===0;
   const before=s.enemies.length;
   sides.forEach((side,j)=>{
     let x=sides.length>1 ? (j?329:91) : 88+244*rng();
     if(school || /[MQK]/.test(side)) x=210;
     if(skating) x=148;
+    if(opening&&sides.length===1)x=210;
+    if(opening&&s.li===3)x=j?329:145;
+    const fan=wide&&side.length===CFG.FAN.length;
+    if(fan)x=clamp(x,149,271);
     if(sides.length>1&&/[MQK]/.test(side)) x=300;
     [...side].forEach((k,i)=>{
-      const off=i-(side.length-1)/2;
-      const e=enemy(s,k,x+off*(school?61:54),(school||skating?203:FOES[k].boss?CFG.TOP+69:CFG.TOP+24)+(i%2?17:0)+(j?8:0));
+      const compact=side.length>CFG.SWARM_ROWS;
+      const back=compact&&i>=CFG.SWARM_ROWS;
+      const cols=compact?(back?side.length-CFG.SWARM_ROWS:CFG.SWARM_ROWS):side.length;
+      const off=i%CFG.SWARM_ROWS-(cols-1)/2;
+      const step=opening&&s.li===2?102:school?61:compact?49:CFG.SWARM_STEP;
+      const startY=school||skating||opening?208:wide?176:FOES[k].boss?CFG.TOP+69:CFG.TOP+33;
+      const e=fan?enemy(s,k,x+CFG.FAN[i][0],194+CFG.FAN[i][1]):
+        enemy(s,k,x+off*step,startY+(back?-45:0)+(i%2?(compact?5:17):0)+(j?8:0));
       if(school) e.speed=12;
-      if(skating){e.hp=e.max=CFG.LESSON_HP; e.training=true;}
+      if(skating||opening&&s.li===1){e.hp=e.max=CFG.LESSON_HP; e.training=true;}
+      if(opening&&s.li===3&&j)e.meal='s';
       if(e.boss) emit(s,'boss',{k,x:e.x,y:e.y});
     });
   });
   // В стае есть настоящий враг с силой стихии. Его можно съесть прямо на поле.
   // Оставленный в живых идёт к гнезду и бьёт как обычный участник этой группы.
-  if(g>=2 && (g-2)%CFG.SNACK_EVERY===0 && s.enemies.length>before+1 &&
+  if((s.practice||s.li+1>=CFG.CATCH_FROM) && g>=2 && (g-2)%CFG.SNACK_EVERY===0 && s.enemies.length>before+1 &&
       s.enemies.filter(e=>e.meal).length<CFG.SNACK_LIMIT){
     const turn=(g-2)/CFG.SNACK_EVERY;
     const eligible=s.enemies.slice(before).filter(e=>e.k==='b'||e.k==='f');
     const wild=turn%2?eligible[0]:eligible.at(-1);
     if(wild){
-      const bag=s.li>=3?'szpwiz':'szwi';
+      const bag=s.li+1>=CFG.PEPPER_FROM?'szpwiz':'szwi';
       wild.meal=bag[(turn+s.li)%bag.length];
       emit(s,'prey',{id:wild.id,k:wild.meal});
     }
   }
-  const next=LEVELS[s.li].groups[s.group];
-  const rush=g>0 && g%6===4;
-  s.next=next ? s.t+(school?6:LEVELS[s.li].gap*(rush?.55:1)) : Infinity;
+  const next=(s.practice?CFG.COACH.TRAINING:LEVELS[s.li].groups)[s.group];
+  const rush=s.li>3 && g%7===5;
+  s.next=next ? s.t+(s.practice?(school?6:3.15):LEVELS[s.li].gap*(rush?.78:1)) : Infinity;
 }
 function ready(s,i){
-  return s.slots[i] && s.slots[i].ready<=s.t && !s.picks.includes(i);
+  return s.slots[i] && !s.slots[i].hidden && s.slots[i].ready<=s.t && !s.picks.includes(i);
 }
 function take(s,i){
   if(s.status!=='play'||!ready(s,i)||s.picks.length>=cap(s)) return false;
+  if(!s.picks.length)s.focusUntil=s.t+CFG.AIM_BREATH;
   s.picks.push(i);
   const {x,y,k}=s.slots[i];
   emit(s,'eat',{x,y,k,slot:i,order:s.picks.length});
@@ -551,12 +637,12 @@ function sweep(s,a,b,coach=null){
     if(dist(p,{x:a.x+dx*u,y:a.y+dy*u})<=r) hits.push({u,i,prey});
   };
   if(s.picks.length>=cap(s))return;
-  s.slots.forEach((slot,i)=>{if(ready(s,i))cross(slot,CFG.GRAB,i);});
+  s.slots.forEach((slot,i)=>{if(ready(s,i))cross(slot,!s.li&&!s.practice?CFG.LIGHT_GRAB:CFG.GRAB,i);});
   if(!carrying(s)){
     for(const e of s.enemies) if(e.meal&&e.hp>0) cross(e,CFG.SNACK_R,-1,e);
   }
   hits.sort((a,b)=>a.u-b.u).forEach(h=>{
-    if(coach&&lessonNext(s,coach)!==(h.prey?CFG.SLOTS.length:h.i))return;
+    if(coach&&!lessonAccepts(s,coach,h.prey?CFG.SLOTS.length:h.i))return;
     if(h.prey)catchEnemy(s,h.prey);
     else take(s,h.i);
   });
@@ -593,7 +679,12 @@ function refill(s){
   dropPrey(s,true);
   if(!s.picks.length)return;
   const rnd=mulberry32(s.seed+s.refills++*113);
-  const pool=s.li>=3?'wwzispz':'wwzisz';
+  if(!s.practice&&s.li<CFG.FIXED_ROW){
+    // До победы над первым боссом рука запоминает направление и места.
+    for(const i of s.picks)s.slots[i].ready=s.t+CFG.REFILL;
+    avoidEmpty(s);s.picks=[];return;
+  }
+  const pool=s.li+1>=CFG.PEPPER_FROM?'wwzispz':'wwzisz';
   const used=new Set(s.picks);
   const kinds=s.slots.filter((_,i)=>!used.has(i)).map(a=>a.k);
   for(const i of s.picks){
@@ -602,15 +693,88 @@ function refill(s){
     if(!kinds.includes('w')) k='w';
     else if(!kinds.includes('z')&&!kinds.includes('i')) k=rnd()<.6?'z':'i';
     else if(!kinds.includes('s') && s.refills%3===0) k='s';
-    else if(s.li>=3&&!kinds.includes('p')&&s.refills%4===0) k='p';
+    else if(s.li+1>=CFG.PEPPER_FROM&&!kinds.includes('p')&&s.refills%4===0) k='p';
     // Первый урок — два соседних жеста в противоположные стороны.
     if(!s.li && s.refills===1 && s.picks.join(',')==='1,2') k=i===1?'z':'w';
     kinds.push(k);
     Object.assign(s.slots[i],{k,ready:s.t+CFG.REFILL});
   }
-  // Серия мгновенных тапов не может оставить поле без доступной еды.
-  if(!s.slots.some(a=>a.ready<=s.t)) s.slots.reduce((a,b)=>a.ready<=b.ready?a:b).ready=s.t;
+  if(!s.practice) ensurePair(s);
+  avoidEmpty(s);
   s.picks=[];
+}
+// Рецепты записаны в порядке касаний. В бою их получает обратная очередь.
+const RECIPES={
+  storm:{grab:'zw',name:'Разряд',tip:'Молния бьёт по всей луже'},
+  ice:{grab:'iw',name:'Каток',tip:'Лужа замерзает и отбрасывает врагов'},
+  bounce:{grab:'s',name:'Отскок',tip:'Прыгает по врагам и пробивает броню'},
+  crack:{grab:'s',name:'Раскол',tip:'Бей по льду, чтобы расколоть его'},
+  catch:{grab:'s',name:'Перехват',tip:'Жук из стаи даёт +35% к силе залпа'},
+  hot:{grab:'zp',name:'Бабах',tip:'Молния сразу взрывает перчик'}
+};
+function neighbors(s,key,active=true){
+  const pair=RECIPES[key].grab;
+  for(let i=0;i<CFG.SLOTS.length;i++){
+    if(s.slots[i].k!==pair[0]||active&&!ready(s,i))continue;
+    if(pair.length===1)return [i];
+    for(const j of [i+1,i-1])if(j>=0&&j<CFG.SLOTS.length&&s.slots[j].k===pair[1]&&(!active||ready(s,j)))return [i,j];
+  }
+  return [];
+}
+function ensurePair(s){
+  // Меняем только замену на съеденном листе. Старые малыши не перепрыгивают.
+  if(neighbors(s,'storm',false).length||neighbors(s,'ice',false).length)return;
+  for(const favor of ['w','z','i']){
+    for(const i of s.picks)for(const j of [i-1,i+1]){
+      if(s.slots[j]?.k!==favor)continue;
+      s.slots[i].k=favor==='w'?'z':'w';return;
+    }
+  }
+  // Если оба элемента пары съедены и рядом только перцы и пружины,
+  // заново кладём пару на эти два освободившихся листа.
+  for(const i of s.picks)if(s.picks.includes(i+1)){
+    s.slots[i].k=s.refills%3?'z':'i';s.slots[i+1].k='w';return;
+  }
+}
+function recommend(s){
+  // Выбор для жеста и для справки общий. На готовой луже хватает одной молнии.
+  const have=type=>s.zones.some(z=>z.ice===type&&z.until>s.t+CFG.FLIGHT&&
+    s.enemies.some(e=>inside(e,z,z.r)));
+  const find=k=>s.slots.findIndex((a,i)=>i<CFG.SLOTS.length&&a.k===k&&ready(s,i));
+  const zap=find('z'),spring=find('s');
+  if(have(true)&&(spring>=0||zap>=0))return {key:'crack',slots:[spring>=0?spring:zap]};
+  if(have(false)&&zap>=0)return {key:'storm',slots:[zap]};
+  const armored=s.enemies.some(e=>e.armor||e.boss);
+  const close=s.enemies.some(e=>e.y>CFG.LINE-CFG.DANGER*2);
+  const keys=[...(armored?['hot','storm','bounce']:[]),...(close?['ice']:[]),'storm','hot','ice','bounce'];
+  for(const key of keys){
+    const slots=neighbors(s,key);
+    if(slots.length)return {key,slots};
+  }
+  return null;
+}
+// Начатый жест сохраняет направление, даже если на поле тем временем возникла
+// новая цель. Для рецепта из одного малыша продолжение не требуется.
+function rowHint(s,plan){
+  if(!s.picks.length)return plan;
+  if(s.picks.length>=cap(s))return null;
+  const from=s.picks.at(-1),k=s.slots[from].k;
+  if(plan&&s.picks.every((i,j)=>i===plan.slots[j])){
+    const rest=plan.slots.slice(s.picks.length);
+    return rest.length?{key:plan.key,slots:rest,from}:null;
+  }
+  if(k!=='z'&&k!=='i')return null;
+  // Свободный жест. Предложим ближайшего подходящего малыша.
+  const next=s.slots.slice(0,CFG.SLOTS.length).map((_,i)=>i)
+    .filter(i=>ready(s,i)&&(s.slots[i].k==='w'||k==='z'&&s.slots[i].k==='p'))
+    .sort((i,j)=>Math.abs(i-from)-Math.abs(j-from))[0];
+  if(next==null)return null;
+  const key=k==='i'?'ice':s.slots[next].k==='p'?'hot':'storm';
+  return {key,slots:[next],from};
+}
+function avoidEmpty(s){
+  const visible=s.slots.filter(a=>!a.hidden);
+  if(!visible.some(a=>a.ready<=s.t)) visible.reduce((a,b)=>a.ready<=b.ready?a:b).ready=s.t;
 }
 function order(s){
   const list=s.picks.map(i=>s.slots[i].k).reverse();
@@ -628,6 +792,18 @@ function closest(s,p,filter=()=>true){
 }
 function aim(s,x,y){
   const p={x:clamp(x,12,408),y:clamp(y,CFG.TOP,CFG.LINE)};
+  // На первой поляне прилипает вся группа. Центр выбираем из самих целей,
+  // так траектория остаётся одной и той же в превью и при отпускании.
+  if(!s.li&&!s.practice&&(order(s)[0]==='w'||s.charge===CFG.SUPER.STARS)){
+    const near=closest(s,p,e=>dist(p,e)<e.r+CFG.LIGHT_SNAP);
+    if(near){
+      const plus=s.charge===CFG.SUPER.STARS;
+      const neighbors=affected(s,near,plus?CFG.SUPER.RADIUS:CFG.WATER*1.6);
+      const n=a=>affected(s,a,CFG.WATER).length+(plus?affected(s,a,CFG.SUPER.RADIUS).length*2:0);
+      const best=neighbors.reduce((a,b)=>n(b)>n(a)?b:a,near);
+      return {x:best.x,y:best.y};
+    }
+  }
   const e=closest(s,p,e=>dist(p,e)<e.r+CFG.SNAP);
   return e?{x:e.x,y:e.y}:p;
 }
@@ -638,6 +814,7 @@ function lob(q,u){
 }
 function launch(s,k,from,p,at,power,bounces=0,echo=false){
   const q={id:++s.id,k,from:{x:from.x,y:from.y},x:p.x,y:p.y,at,power,bounces,echo,
+    volley:bounces?from.volley:s.volley+1,charged:bounces?from.charged:false,
     arc:bounces?CFG.ARC*.58:CFG.ARC,land:at+(bounces?CFG.BOUNCE:CFG.FLIGHT),fired:false};
   s.shots.push(q);
   // Прежние залпы влияют на бой, но их отскоки не входят в новую пунктирную линию.
@@ -652,6 +829,11 @@ function fire(s,x,y){
   if(s.picks.length===1 && has(s,'fang')) power=2;
   if(unique===s.picks.length && unique>1 && has(s,'prism')) power=CFG.BOOST;
   if(unique<s.picks.length && has(s,'double')) power=1.6;
+  const charged=s.charge>=CFG.SUPER.STARS;
+  if(charged){
+    s.charge=0;s.supers++;
+    emit(s,'super',{x:p.x,y:p.y});
+  }
   const prey=carrying(s);
   if(prey) power*=CFG.SNACK_BONUS;
   if(has(s,'tongue')){
@@ -665,11 +847,14 @@ function fire(s,x,y){
   const wild=prey?list.length-1-s.picks.indexOf(CFG.SLOTS.length):-1;
   list.forEach((k,i)=>{
     const q=launch(s,k,CFG.MOUTH,p,s.t+i*CFG.GAP,power);
+    q.charged=charged;q.surge=charged&&i===list.length-1;
     if(i===wild) q.prey=true;
   });
   if(has(s,'twin')){
-    const far=closest(s,p,e=>dist(e,p)>86 && dist(e,p)<CFG.ECHO);
+    const locked=affected(s,p,CFG.ECHO_LOCK).length>0;
+    const far=locked&&closest(s,p,e=>dist(e,p)>86 && dist(e,p)<CFG.ECHO);
     const q=launch(s,last,{x:267,y:701},far||p,s.t+list.length*CFG.GAP,power,0,true);
+    q.charged=charged;
     if(wild===list.length-1) q.prey=true;
   }
   s.volley++;
@@ -678,7 +863,7 @@ function fire(s,x,y){
   return true;
 }
 const bounceLimit=s=>has(s,'spring')?4:2;
-function forecast(s,x,y){
+function forecast(s,x,y,details=false){
   if(!s.picks.length) return [];
   const copy={...s,events:null,trace:[],picks:s.picks.slice()};
   for(const key of ['slots','enemies','shots','zones','bombs']) copy[key]=s[key].map(a=>({...a}));
@@ -687,7 +872,7 @@ function forecast(s,x,y){
   // цели известны, дальнейшее моделирование боя прицелу уже не требуется.
   const limit=bounceLimit(copy);
   for(const q of copy.trace){
-    if(q.k!=='s'||q.bounces>=limit)continue;
+    if(!details&&(q.k!=='s'||q.bounces>=limit))continue;
     while(copy.status==='play'&&copy.t<q.land)step(copy);
   }
   return copy.trace;
@@ -707,8 +892,9 @@ function push(s,e,amt){
 function move(s,e){
   const f=FOES[e.k];
   const age=s.t-e.born;
+  const focus=s.stopUntil>s.t?0:!s.hard&&s.picks.length&&s.t<s.focusUntil?CFG.FOCUS:1;
   const rate=e.slide>s.t ? -e.push/.32 : e.freeze>s.t ? 0 :
-    e.speed*(e.slow>s.t?.36:1)*(e.dash>s.t?CFG.RUSH:1);
+    focus*e.speed*(e.slow>s.t?.36:1)*(e.dash>s.t?CFG.RUSH:1);
   if(e.rate!==rate){
     relocate(s,e,e.x,e.y);
     e.rate=rate;
@@ -750,7 +936,7 @@ function damage(s,e,n,breaks=false){
   e.flash=s.t;
   if(e.hp>0) return;
   reward(s,e.boss?300:10);
-  emit(s,'pop',{x:e.x,y:e.y,k:e.k,id:e.id,boss:e.boss,streak:s.streak});
+  emit(s,'pop',{x:e.x,y:e.y,k:e.k,meal:e.meal,id:e.id,boss:e.boss,streak:s.streak});
   if(e.k==='d'){
     for(const dir of [-1,1]) enemy(s,'a',clamp(e.x+dir*27,28,392),e.y-10);
   }
@@ -758,9 +944,32 @@ function damage(s,e,n,breaks=false){
 function inside(e,p,r){return dist(e,p)<=r+e.r*.5;}
 function affected(s,p,r){return s.enemies.filter(e=>e.hp>0&&inside(e,p,r));}
 function combo(s,p,type,hits,zones=[]){
-  if(hits.length) s.combos++;
-  if(s.events)emit(s,'combo',{x:p.x,y:p.y,type,hits:hits.map(e=>({x:e.x,y:e.y})),
+  if(hits.length){
+    s.combos++;
+    if(s.trace?.includes(p)){
+      p.reaction={type,hits:hits.map(e=>({id:e.id,x:e.x,y:e.y}))};
+      (p.reactions??=[]).push(p.reaction);
+    }
+    if(hits.length>=2)s.stopUntil=Math.max(s.stopUntil,s.t+CFG.STAGGER);
+    if(!p.charged&&p.volley>s.chargedVolley&&s.charge<CFG.SUPER.STARS){
+      s.chargedVolley=p.volley;
+      s.charge++;
+      emit(s,'star',{x:p.x,y:p.y,count:s.charge,type});
+    }
+  }
+  if(s.events)emit(s,'combo',{x:p.x,y:p.y,type,volley:p.volley,charged:p.charged,hits:hits.map(e=>({x:e.x,y:e.y,id:e.id})),
     zones:zones.map(({x,y,r})=>({x,y,r}))});
+}
+function superHit(s,q){
+  const r=CFG.SUPER.RADIUS;
+  const foes=affected(s,q,r);
+  s.stopUntil=s.t+CFG.SUPER.STOP;
+  for(const e of foes){
+    damage(s,e,CFG.SUPER.DAMAGE,true);
+    if(e.hp>0)push(s,e,CFG.SUPER.KICK);
+  }
+  if(s.trace?.includes(q))q.extra=foes.map(e=>({id:e.id,x:e.x,y:e.y}));
+  emit(s,'pulse',{x:q.x,y:q.y,r,hits:foes.length,volley:q.volley,ids:foes.map(e=>e.id)});
 }
 function skid(s,e,z){
   if(e.iceUntil>s.t||e.boss) return;
@@ -768,24 +977,25 @@ function skid(s,e,z){
   push(s,e,CFG.PUSH);
   e.freeze=s.t+1.25;
 }
-function explode(s,b,hot){
+function explode(s,b,hot,source=b){
   const targets=affected(s,b,FOOD.p.r);
   targets.forEach(e=>damage(s,e,CFG.BLAST*b.power*(hot?2:1)*(has(s,'soup')?1.5:1),hot));
-  if(hot) combo(s,b,'hot',targets);
+  if(hot) combo(s,source,'hot',targets);
   emit(s,'blast',{x:b.x,y:b.y,hot});
   b.until=-1;
 }
 function impact(s,q){
   const {k,x,y,power}=q, r=reach(s,k);
   const targets=affected(s,q,r);
+  if(s.trace?.includes(q))q.aimed=targets.map(e=>({x:e.x,y:e.y,id:e.id}));
   const cold=s.zones.filter(z=>z.ice&&dist(q,z)<=z.r);
-  emit(s,'hit',{k,x,y,r});
+  if(s.events)emit(s,'hit',{k,x,y,r,volley:q.volley,ids:targets.map(e=>e.id)});
   if(k==='w'){
     s.zones.push({x,y,r,at:s.t,until:s.t+CFG.DRY+(has(s,'lake')?2:0),ice:false});
   }
   if(k==='p') s.bombs.push({x,y,power,at:s.t,until:s.t+CFG.FUSE});
   if(k==='z'){
-    for(const b of s.bombs) if(b.until>0 && dist(b,q)<=FOOD.p.r) explode(s,b,true);
+    for(const b of s.bombs) if(b.until>0 && dist(b,q)<=FOOD.p.r) explode(s,b,true,q);
   }
   if(k==='z'||k==='i'){
     const wet=s.zones.filter(z=>!z.ice&&dist(q,z)<=z.r);
@@ -806,7 +1016,7 @@ function impact(s,q){
         wet.forEach(z=>z.until=-1);
       }else{
         // Третья группа даёт живую пружинку, пока каток ещё держит врагов.
-        if(!s.li&&s.group===2&&group.some(e=>e.training))s.next=Math.min(s.next,s.t+CFG.LESSON_CATCH);
+        if(s.practice&&s.group===2&&group.some(e=>e.training))s.next=Math.min(s.next,s.t+CFG.LESSON_CATCH);
         for(const z of wet){
           z.ice=true;
           z.until=s.t+CFG.ICE_TIME*(has(s,'winter')?2:1);
@@ -830,19 +1040,27 @@ function impact(s,q){
     }
     damage(s,e,FOOD[k].dmg*power,k==='s'||(k==='i'&&has(s,'frost')));
   }
-  if(k==='s' && q.bounces<bounceLimit(s)){
-    const target=closest(s,q,e=>dist(e,q)<=CFG.REACH&&dist(e,q)>r)
-      ||closest(s,q,e=>dist(e,q)<=CFG.REACH);
-    if(target){
-      const rebound=launch(s,k,q,target,s.t,power*.85,q.bounces+1);
-      if(q.prey) rebound.prey=true;
+  if(k==='s'){
+    // Две удачные посадки дают звезду. Отскоки того же залпа не дублируют награду за раскол.
+    if(!q.bounces&&q.prey&&!cold.length&&targets.length)combo(s,q,'catch',targets);
+    if(q.bounces===1&&!q.prey&&q.link&&targets.length)combo(s,q,'bounce',targets);
+    if(q.bounces<bounceLimit(s)){
+      const range=targets.length||cold.length||q.bounces?CFG.REACH:CFG.STRAY;
+      const target=closest(s,q,e=>dist(e,q)<=range&&dist(e,q)>r)
+        ||closest(s,q,e=>dist(e,q)<=range);
+      if(target){
+        const rebound=launch(s,k,q,target,s.t,power*.85,q.bounces+1);
+        rebound.link=!!targets.length&&!cold.length;
+        if(q.prey) rebound.prey=true;
+      }
     }
   }
+  if(q.surge)superHit(s,q);
   s.zones=s.zones.filter(z=>z.until>s.t);
 }
 function step(s){
   s.t=++s.tick/CFG.TICK;
-  if(s.next<=s.t) spawn(s,LEVELS[s.li].groups[s.group]);
+  if(s.next<=s.t) spawn(s,(s.practice?CFG.COACH.TRAINING:LEVELS[s.li].groups)[s.group]);
   for(const e of s.enemies) move(s,e);
   for(const b of s.bombs) if(b.until>0&&b.until<=s.t) explode(s,b,false);
   for(const q of s.shots){
@@ -870,8 +1088,8 @@ function step(s){
   if(s.bombs.length) s.bombs=s.bombs.filter(b=>b.until>s.t);
   s.enemies=s.enemies.filter(e=>e.hp>0);
   if(!s.enemies.length){
-    if(s.next===Infinity){ dropPrey(s,true); s.status='clear'; }
-    else s.next=Math.min(s.next,s.t+CFG.MAX_EMPTY);
+    if(s.next===Infinity){ if(!s.shots.some(q=>q.surge)){dropPrey(s,true);s.status='clear';} }
+    else s.next=Math.min(s.next,s.t+(s.practice?CFG.MAX_EMPTY:LEVELS[s.li].rest));
   }
 }
 function advance(s,until){
@@ -880,29 +1098,37 @@ function advance(s,until){
   return s;
 }
 
-// Обучение — режиссура трёх обычных залпов на первой поляне.
+// В кампании учим одному действию на каждой из пяти полян.
+// В справке можно связать три первых реакции в один тренировочный бой.
 // Пока игрок выбирает или читает, время боя стоит. Ни одного подставного попадания.
 function newTutor(s){
-  if(s.li!==0||s.hard||s.build.length||s.tick)throw Error('Для урока нужна новая первая поляна');
+  if(s.li>=CFG.INTRO_WAVES||s.hard||s.tick)throw Error('Для урока нужна новая учебная волна');
   advance(s,CFG.COACH.LEAD);
-  return {index:0,phase:'ready',enter:0,release:-1,base:s.t,target:null};
+  return {index:s.practice?0:CFG.COACH.WAVE[s.li],solo:!s.practice,phase:'ready',enter:0,release:-1,base:s.t,target:null};
 }
 function lessonNext(s,c){
   if(!c||c.phase!=='ready')return null;
   return CFG.COACH.SEQUENCE[c.index][s.picks.length]??null;
 }
+function lessonAccepts(s,c,i){
+  const next=lessonNext(s,c);
+  if(next===null)return false;
+  return next===i||c.index===3&&s.slots[i]?.k==='s';
+}
 function lessonTarget(s,c){
   if(c.target)return c.target;
-  const p=c.index===2?s.zones.find(z=>z.ice):s.enemies[1];
+  const p=c.index===2?(s.practice?s.zones.find(z=>z.ice):s.enemies[0]):s.enemies[1];
   return p?aim(s,p.x,p.y):null;
 }
 function lessonAim(s,c,p){
   const want=CFG.COACH.SEQUENCE[c.index];
-  if(c.phase!=='ready'||s.picks.length!==want.length||want.some((v,i)=>s.picks[i]!==v))return null;
+  if(c.phase!=='ready'||s.picks.length!==want.length)return null;
+  if(c.index===3?s.slots[s.picks[0]].k!=='s':want.some((v,i)=>s.picks[i]!==v))return null;
   const target=lessonTarget(s,c);
   if(!target)return null;
   const {RX,RY}=CFG.COACH;
   if(c.index===2&&s.zones.some(z=>z.ice&&dist(z,p)<=z.r+CFG.SNAP*.5))return target;
+  if(c.solo&&s.enemies.some(e=>!e.meal&&dist(e,p)<=e.r+CFG.SNAP))return target;
   // Подхват всей видимой группы. Ту же точку видит прицел и получает fire().
   return ((target.x-p.x)/RX)**2+((target.y-p.y)/RY)**2<=1 ? target:null;
 }
@@ -916,11 +1142,11 @@ function lessonTick(s,c,scene){
   if(c.phase!=='flight')return s.t;
   const cfg=CFG.COACH,u=Math.max(0,scene-c.release);
   const dt=Math.min(u*cfg.SLOW,cfg.HIT)+Math.max(0,u-cfg.HIT/cfg.SLOW)*cfg.NEXT;
-  const end=c.index===2?cfg.FINISH:CFG.FLIGHT+CFG.GAP+
+  const end=c.solo||c.index===2?cfg.FINISH:CFG.FLIGHT+CFG.GAP+
     (c.index?CFG.LESSON_CATCH:CFG.MAX_EMPTY)+cfg.SETTLE;
   advance(s,c.base+Math.min(dt,end));
   if(dt>=end){
-    if(c.index===2)c.phase='done';
+    if(c.solo||c.index===2)c.phase='done';
     else{c.index++;c.phase='ready';c.enter=scene;c.target=null;}
   }
   return s.t;
@@ -952,7 +1178,8 @@ function botAct(s,ai){
     let best=-1,from=0,to=0;
     for(const i of slots) for(const j of slots){
       if(Math.abs(i-j)!==cap(s)-1) continue;
-      const ks=slots.slice(Math.min(i,j),Math.max(i,j)+1).map(n=>s.slots[n].k);
+      const ks=s.slots.slice(Math.min(i,j),Math.max(i,j)+1).map(a=>a.k);
+      if(ks.includes('.'))continue;
       if(i<j) ks.reverse();
       const seq=ks.join('');
       const weight=(seq.includes('wz')?8:seq.includes('pz')?7:seq.includes('wi')?6:0)
@@ -1268,7 +1495,7 @@ function load(){
   try{return JSON.parse(localStorage.getItem(saveKey))||{};}catch{return {};}
 }
 function defaults(){
-  return {level:1,runs:0,muted:false,music:true,haptic:true,best:0,wins:0,unlockAll:false,checkpoints:{},last:0,hard:false,lesson:false,tutorial:0};
+  return {level:1,runs:0,muted:false,music:true,haptic:true,best:0,wins:0,unlockAll:false,checkpoints:{},last:0,hard:false,lesson:false,tutorial:0,tasted:0};
 }
 function save(){try{localStorage.setItem(saveKey,JSON.stringify(G.save));}catch{}}
 function blank(){return {score:0,kills:0,best:0,combos:0,catches:0,time:0,deaths:0,start:0};}
@@ -1338,14 +1565,37 @@ const sound={
     switch(k){
       case 'pet':tone(295,560,.21,.21,'triangle');tone(430,827,.2,.17,'sine',.085);break;
       case 'caught':tone(174,392,.2,.29,'triangle');tone(392,584,.21,.23,'sine',.065);break;
-      case 'eat':tone(140+i*58,670+i*130,.16,.28);tone(300,73,.09,.16,'triangle');break;
-      case 'spit':tone(320,92,.14,.27);tone(1600,260,.14,.14,'noise');break;
+      case 'eat':{
+        const f=[0,370,494,660][Math.min(3,i)];
+        tone(148,f*1.35,.105,.27);
+        tone(f,f*1.04,.18,.19,'triangle',.038);
+        tone(285,69,.13,.18);tone(2700,460,.1,.095,'noise');break;
+      }
+      case 'sparkle':{
+        // Колокольчик прилетает чуть позже самого удара, с каждой звездой растёт на ступень.
+        const f=[0,659,784,1047][i],at=G.coach?.42:.285;
+        tone(f*.83,f,.15,.075,'sine',at-.065);
+        tone(f,f*1.003,.39,.148,'sine',at);
+        tone(f*2,f*1.996,.22,.036,'sine',at);
+        if(i===3){tone(1318,1318,.4,.145,'sine',at+.09);tone(1568,1568,.56,.13,'sine',at+.18);}
+        break;
+      }
+      case 'power':
+        tone(55,242,.28,.32,'triangle');tone(735,2450,.23,.22,'noise');tone(330,880,.33,.15);break;
+      case 'victoryPop':
+        tone(244,49,.46,.39,'triangle');tone(78,38,.51,.28);tone(4600,90,.33,.34,'noise');
+        tune([659,784,988,1318],.066);break;
+      case 'bounce':case 'catch':
+        tone(320,925,.16,.17,'triangle');tone(692,1175,.19,.09,'sine',.04);break;
+      case 'spit':tone(427,93,.145,.27);tone(1690,260,.15,.15,'noise');tone(100,65,.135,.18);break;
       case 'hop':tone(250,1060,.18,.18,'triangle');break;
       case 'pop':tone(380+i*32,115,.14,.13);break;
       case 'hit':tone(150,47,.16,.21);break;
-      case 'w':tone(740,120,.2,.13);tone(4200,680,.26,.23,'noise');break;
+      case 'w':tone(740,120,.21,.15);tone(3820,630,.285,.23,'noise');
+        tone(295,709,.115,.115,'sine',.056);tone(480,884,.134,.09,'sine',.117);break;
       case 'ice':case 'crack':tune([1318,1567,1975],.055);tone(8200,900,.3,.2,'noise');break;
-      case 'storm':tone(820,65,.32,.16,'sawtooth');tone(8700,220,.36,.35,'noise');tone(128,49,.46,.39);break;
+      case 'storm':tone(590,72,.25,.13,'sawtooth');tone(8470,220,.32,.34,'noise');tone(151,48,.45,.39);
+        tone(6400,410,.13,.21,'noise',.069);tone(198,46,.31,.16,'triangle',.046);break;
       case 'blast':case 'hot':tone(3800,60,.46,.35,'noise');tone(150,36,.48,.37);break;
       case 'hurt':tone(305,64,.4,.21,'triangle');tone(95,32,.37,.31);break;
       case 'boss':tone(170,59,.55,.23,'triangle');tone(106,45,.64,.14,'sawtooth',.16);break;
@@ -1491,10 +1741,10 @@ function menuHTML(){
 }
 const lessons=[
   'Молния, потом капля — разряд!',
-  'Шустрики разгоняются. Бей на опережение!',
+  'Лёд и капля оттолкнут всю стаю',
   'Пружинка и разряд пробивают броню',
-  'Молния, потом перчик — двойной взрыв!',
-  'Разбей улей, пока он не вызвал рой',
+  'Жук в кольце усиливает весь залп',
+  'Молния, затем перчик — двойной взрыв!',
   'Баронесса летает зигзагом',
   'Трубач ускоряет стаю. Сбей его первым!',
   'Соедини лужи и ударь молнией',
@@ -1505,7 +1755,7 @@ function mapHTML(){
   const a=G.save;
   return `<h2>Волны</h2><p>Боссы ждут на 3-й, 6-й и 10-й волнах.</p>
     <div class="levels">`+LEVELS.map((l,i)=>{
-      const open=a.unlockAll||a.level>i, boss=[2,5,9].includes(i), foe='bfMdhQrdhK'[i];
+      const open=a.unlockAll||a.level>i, boss=[2,5,9].includes(i), foe='bfMbhQrdhK'[i];
       const face=open||boss?pic('foe-'+foe):'';
       const style='tile'+(!open?' locked':'')+(boss?' boss':'')+(a.level===i+1?' current':'');
       return button('level-'+i,face+(open?'':icon('lock'))+(i+1),style,l.name);
@@ -1514,20 +1764,40 @@ function mapHTML(){
     ${button('menu','Назад','btn')}`;
 }
 function helpHTML(){
+  const live=['pause','game'].includes(G.pauseFrom);
   const orderPair=(title,left,right)=>`<div><small>${title}</small>
     <div class="order">${snack(left)}${icon('next')}${snack(right)}</div></div>`;
+  const row=(n,key,copy)=>{
+    const rec=RECIPES[key];
+    const foods=Array.from(rec.grab,k=>snack(k)).join(icon('next'));
+    const body=`<span class="ingr ${key==='catch'?'wild':''}">${foods}</span>
+      <span class="rname"><b>${rec.name}</b>${copy}</span>`;
+    if(live)return `<div class="taste ${key}">${body}</div>`;
+    return button('taste-'+n,body+icon('play'),'taste '+key,'Попробовать · '+rec.name);
+  };
   return `<h2>Как играть</h2>
-    <p>Проведи по малышам и отпусти на стае. Не дай врагам добраться до яиц!</p>
+    <p>Проведи от малышей на стаю.<br>Или касайся их по очереди.</p>
     <div class="reverse">Последний вылетает первым
       <div class="orders" aria-label="Подбери молнию и каплю. Вылетят капля и молния">
       ${orderPair('В рот','z','w')}${icon('next')}${orderPair('Залп','w','z')}
       </div>
     </div>
-    <div class="guide">${['w','z','i','s','p'].map(k=>'<div>'+snack(k)+'<p><b>'+FOOD[k].name+'</b> · '+FOOD[k].tip+'</p></div>').join('')}</div>
-    <p class="legal">Схвати жука в кольце прямо в стае. Весь залп станет на 35% сильнее.</p>
-    <p class="legal">Можно играть тапами. Для отмены веди палец вниз на Обжору.</p>
-    ${G.pauseFrom!=='pause'?button('practice',icon('play')+' Повторить обучение','btn'):''}
-    ${button('back',G.pauseFrom==='pause'?'К паузе':'Назад',G.pauseFrom==='pause'?'btn':'text')}`;
+    <p class="try">${live?'Собирай в порядке на картинке':'Нажми на комбо, чтобы попробовать'}</p>
+    <div class="cookbook">
+      ${row(1,'storm','Бьёт по всем в луже')}
+      ${row(2,'ice','Отбрасывает врагов')}
+      ${row(3,'bounce','Три удара, раскол льда')}
+      ${row(4,'catch','Жук в кольце даёт +35%')}
+      ${row(5,'hot','Двойной взрыв перчика')}
+    </div>
+    <p class="bonus">${icon('star').repeat(3)}<b>3 комбо дают суперзалп</b></p>
+    ${live?'<p class="legal">Для отмены веди палец вниз на Обжору.</p>':button('practice',icon('play')+' Три комбо подряд','btn')}
+    ${live&&G.pauseFrom==='game'?button('resume','Продолжить','btn'):button('back',live?'К паузе':'Назад',live?'btn':'text')}`;
+}
+function returnToBook(){
+  const from=G.bookFrom;
+  screen('menu');
+  screen('help',from==='settings'?'settings':'menu');
 }
 function toggleKey(action,title,on,picKey){
   return `<button type="button" class="soft" data-act="${action}" aria-pressed="${on}"
@@ -1544,8 +1814,17 @@ function panelHTML(name){
       ${toggleKey('haptic','Вибро',a.haptic,'vibration')}
       ${button('help',icon('book')+'<span>Помощь</span>','soft','Как играть')}
     </div>
-    ${button('practice','Повторить обучение','soft')}
+    ${button('practice','Тренировка · 3 комбо','soft')}
     ${button('menu','Готово','btn')}`;
+  if(name==='learned'&&G.lastTaste){
+    const key=['','storm','ice','bounce','catch','hot'][G.lastTaste],rec=RECIPES[key];
+    return `<span class="ribbon">Комбо получилось!</span>
+      <div class="row">${Array.from(rec.grab,k=>snack(k)).join(icon('next'))}</div>
+      <h2>${rec.name}!</h2><p>${rec.tip}.</p>
+      ${button('recipes','Другие комбо','btn')}
+      ${button('taste-'+G.lastTaste,'Ещё раз','soft')}
+      ${button('menu','В меню','text')}`;
+  }
   if(name==='learned')return `<span class="ribbon">3 из 3</span>
     <div class="row">${snack('z')}${snack('w')}${snack('s')}</div>
     <h2>Вот это хруст!</h2><p>Разряд, каток и раскол. Жук из стаи даёт ещё 35% к силе залпа.</p>
@@ -1575,7 +1854,7 @@ function panelHTML(name){
     ${options(s).map(k=>button('pick-'+k,badge(k)+'<div><b>'+MUT[k][0]+'</b><small>'+MUT[k][1]+'</small></div>'+icon('next'),'pick')).join('')}
     <p>Дальше • ${LEVELS[s.li+1]?.name}</p>`;
   if(name==='lose') return `<span class="ribbon">Волна ${s.li+1} из 10</span><h2>Гнездо разбито</h2>${stats()}
-    <p>${s.enemies.some(e=>e.boss&&e.y>=CFG.LINE)?'Босс раздавит гнездо с одного удара. Взорви перчик молнией или используй отскоки.':'Набери лёд, потом каплю. Каток оттолкнёт врагов от гнезда.'}</p>
+    <p>${s.enemies.some(e=>e.boss&&e.y>=CFG.LINE)?'Пружинка пробьёт броню босса. Не дай ему добраться до гнезда!':s.li?'Набери лёд, потом каплю. Каток оттолкнёт врагов от гнезда.':'Начни с молнии, захвати каплю. Разряд ударит по всей стае.'}</p>
     ${button('retry','Ещё раз','btn')}<p class="legal">С начала волны, со всеми эволюциями</p>
     <div class="row">${button('play','Новый забег','text')}${menu}</div>`;
   if(name==='win') return `<div class="row">${pic('chick1')}${pic('chick0')}${pic('chick2')}</div>
@@ -1587,11 +1866,11 @@ function panelHTML(name){
 function syncClock(){
   G.epoch=performance.now();G.zero=G.scene;
 }
-function screen(name){
+function screen(name,from=G.screen){
   if(name!=='game') resetDrag(false);
-  if(name==='help') G.pauseFrom=['settings','pause'].includes(G.screen)?G.screen:'menu';
+  if(name==='help') G.pauseFrom=['settings','pause','game'].includes(from)?from:'menu';
   G.screen=name;sound.sync();music.tick();
-  if(name==='menu'){G.s=null;G.coach=null;G.ai=null;G.god=false;G.speed=1;G.ending=0;clearFX();}
+  if(name==='menu'){G.lastTaste=0;G.s=null;G.coach=null;G.ai=null;G.god=false;G.speed=1;G.ending=0;clearFX();}
   G.buttonAt=performance.now();
   log('screen',name);
   $('toast').hidden=true;
@@ -1612,13 +1891,13 @@ function begin(s,tutor=''){
   clearFX();
   G.s=s;
   G.scene=G.offset=G.ending=G.now=G.shake=0;G.hatched=false;
-  G.joy=G.pain=G.spat=G.chew=-1;
+  G.superAt=G.joy=G.pain=G.spat=G.chew=-1;
   G.coach=tutor?{...newTutor(s),mode:tutor,last:0,miss:'',until:0}:null;
   if(G.coach){
     G.now=s.t;
     log('event','tutorial.start',tutor);
   }
-  G.hint=tutor?'':lessons[s.li];
+  G.hint=tutor||s.li<CFG.INTRO_WAVES?'':lessons[s.li];
   G.hintUntil=s.li?3.5:2.2;G.hintAt=0;
   resetDrag();
   s.god=G.god;
@@ -1631,7 +1910,13 @@ function begin(s,tutor=''){
 function newRun(){
   const seed=CFG.SEED+G.save.runs++*CFG.RUN_STEP;
   G.ai=null; G.god=false; G.speed=1;
-  start(0,false,seed,!G.save.hard&&G.save.tutorial<CFG.COACH.ERA?'intro':'');
+  start(0,false,seed,'story');
+}
+// Уже знакомые рецепты не прерывают игру. Отладочные вызовы play() обходят подсказки.
+function firstTaste(s){
+  if(G.devRun||s.hard||s.li>=CFG.INTRO_WAVES)return '';
+  const seen=G.save.tutorial===CFG.COACH.ERA?G.save.tasted:0;
+  return seen&(1<<s.li)?'':'intro';
 }
 function start(i=0,fromSave=false,seed=CFG.SEED,tutor=''){
   const point=fromSave?G.save.checkpoints[i]:null;
@@ -1639,11 +1924,13 @@ function start(i=0,fromSave=false,seed=CFG.SEED,tutor=''){
   G.total=allowed?{...point.total}:{...blank(),start:i};
   G.devRun=!!G.ai||G.god||G.save.level<=i;
   const s=allowed?createState(i,point.build,point.hp,point.hard,point.runSeed):createState(i,undefined,null,G.save.hard,seed);
-  begin(s,tutor);checkpoint(s);
+  begin(s,tutor==='story'?firstTaste(s):tutor);checkpoint(s);
 }
 function retry(){
   const s=G.s;
-  if(G.coach){begin(createState(0,[],null,false,s.runSeed),G.coach.mode);return;}
+  if(G.coach){
+    begin(s.practice?practiceState(s.runSeed):createState(s.li,s.build,s.hp,s.hard,s.runSeed),G.coach.mode);return;
+  }
   G.total.deaths++;
   begin(createState(s.li,s.build,null,s.hard,s.runSeed));
   checkpoint(G.s);
@@ -1653,7 +1940,7 @@ function pick(key){
   if(!next) return;
   G.total=progress();
   log('event','evolution',key);
-  begin(next);checkpoint(next);buzz(20);
+  begin(next,firstTaste(next));checkpoint(next);buzz(20);
 }
 function unlock(on=true){
   G.save.unlockAll=!!on;
@@ -1663,9 +1950,10 @@ function unlock(on=true){
   return !!on;
 }
 // Имя режима отделяет первое прохождение от повтора из справки и отладки.
-function practice(mode='practice'){
+function practice(mode='practice',wave=0){
   G.god=false;G.ai=null;G.speed=1;G.total=blank();G.devRun=true;
-  begin(createState(),mode);
+  const one=Number.isInteger(wave)&&wave>0&&wave<=CFG.INTRO_WAVES;
+  begin(one?createState(wave-1):practiceState(),mode);
 }
 function closeTutor(reason){
   const c=G.coach;
@@ -1673,19 +1961,26 @@ function closeTutor(reason){
   log('event','tutorial.'+reason,{step:c.index+1,mode:c.mode,duration:+G.scene.toFixed(2)});
   const done=reason==='done';
   const rehearsal=c.mode==='practice';
-  if((done||reason==='skip')&&((c.mode==='intro'&&!G.devRun)||(rehearsal&&done))){
+  if((done||reason==='skip')&&c.mode==='intro'&&!G.devRun){
+    if(G.save.tutorial!==CFG.COACH.ERA)G.save.tasted=0;
+    G.save.tasted|=1<<G.s.li;
     G.save.lesson=true;G.save.tutorial=CFG.COACH.ERA;save();
   }
   G.coach=null;G.aim=null;
   G.offset=G.scene-G.s.t;G.now=G.s.t;
   if(!done)resetDrag();
+  if(c.mode==='taste'&&reason!=='auto'){
+    if(!done){returnToBook();return;}
+    G.lastTaste=G.s.li+1;
+    sound.play('clear');screen('learned');return;
+  }
   if(rehearsal&&reason!=='auto'){
     if(done)sound.play('clear');
     screen(done?'learned':'menu');return;
   }
   G.hintAt=G.now;
-  G.hint=done?'Твой ход! Защити гнездо':'';
-  G.hintUntil=done?G.now+2.35:0;
+  G.hint=done&&!c.solo?'Твой ход! Защити гнездо':'';
+  G.hintUntil=G.hint?G.now+2.35:0;
   hud(true);
 }
 function tutorStep(s,c,scene){
@@ -1713,11 +2008,16 @@ function act(key){
   }else if(a==='haptic'){
     G.save.haptic=!G.save.haptic;save();buzz(16);screen(G.screen);
   }else if(a==='play') newRun();
-  else if(a==='practice') practice();
+  else if(a==='practice'){G.lastTaste=0;practice();}
+  else if(a==='taste'){
+    if(G.screen==='help')G.bookFrom=G.pauseFrom;
+    practice('taste',+b);
+  }
+  else if(a==='recipes')returnToBook();
   else if(a==='skip') closeTutor('skip');
-  else if(a==='continue') start(G.save.last-1,true);
+  else if(a==='continue') start(G.save.last-1,true,CFG.SEED,'story');
   else if(a==='level'){
-    if(+b<G.save.level||G.save.unlockAll) start(+b,true);
+    if(+b<G.save.level||G.save.unlockAll) start(+b,true,CFG.SEED,'story');
     else toast('Сначала пройди волну '+G.save.level);
   }else if(a==='hard'){
     G.save.hard=!G.save.hard;save();screen('map');
@@ -1751,14 +2051,36 @@ $('frame').addEventListener('click',e=>{
   act(key);
 });
 function tutorHUD(c){
+  const title=c.solo?'Волна '+(G.s.li+1):'Урок '+(c.index+1)+'/3';
+  const marks=c.solo?'':'<div class="marks">'+repeat(3,i=>'<i class="'+(c.index>i?'done':c.index===i?'now':'')+'"></i>')+'</div>';
   return `<div class="top lesson">
-    <div class="chapters" aria-label="Обучение, шаг ${c.index+1} из 3">
-      <b>Урок ${c.index+1}/3</b>
-      <div class="marks">${repeat(3,i=>'<i class="'+(c.index>i?'done':c.index===i?'now':'')+'"></i>')}</div>
-    </div>
-    ${button('skip',c.mode==='practice'?'В меню':'Пропустить','skip')}
+    <div class="chapters"><b>${title}</b>${marks}</div>
+    ${button('skip',c.mode==='taste'?'К комбо':c.mode==='practice'?'В меню':'Пропустить','skip')}
     ${button('pause',icon('pause'),'round','Пауза')}
   </div>`;
+}
+const recipeColor={storm:'#ffe150',ice:'#99edff',crack:'#afffee',hot:'#ff9c66',bounce:'#ffaad9',catch:'#ffe870'};
+function recipe(s){
+  if(G.coach){
+    const c=G.coach,slots=CFG.COACH.SEQUENCE[c.index];
+    const key=['storm','ice','catch','bounce','hot'][c.index];
+    return {key,slots};
+  }
+  return recommend(s);
+}
+function rowPrompt(s,plan){
+  const powered=s.charge===CFG.SUPER.STARS;
+  const {slots,key}=plan;
+  const picks=slots.map(i=>i===CFG.SLOTS.length?s.enemies.find(e=>e.meal)?.meal:s.slots[i].k);
+  if(picks.some(k=>!k))return '';
+  const call=powered?'СУПЕР!':key==='catch'?'ПОЙМАЙ':slots.length===1?'ВОЗЬМИ':'СОБЕРИ';
+  const see=!G.coach&&!G.ai&&s.status==='play';
+  const tag=see?'button':'div';
+  return `<${tag} id="salvo" class="plan ${powered?'power':''}" ${see?'type="button" data-act="help" aria-label="Как собрать комбо"':''}>
+      <strong>${call}</strong>${picks.map(k=>'<div class="cell">'+snack(k)+'</div>').join(icon('next'))}
+      <b style="color:${powered?'#fffbd9':recipeColor[key]}">${key==='catch'?'+35%':RECIPES[key].name}</b>
+      ${see?'<span class="more">'+icon('book')+'</span>':''}
+    </${tag}>`;
 }
 function hud(force=false){
   const s=G.s;
@@ -1779,12 +2101,21 @@ function hud(force=false){
   const pending=!arr.length?s.shots.filter(q=>!q.bounces&&!q.echo&&q.land>s.t).slice(-4):[];
   const echo=has(s,'twin')&&arr.length?arr.at(-1):'';
   const preyIndex=carrying(s)?arr.length-1-s.picks.indexOf(CFG.SLOTS.length):pending.findIndex(q=>q.prey);
-  const key=arr.join('')+'/'+cap(s)+'/'+rain+'/'+pending.map(q=>q.k).join('')+'/'+echo+'/'+preyIndex;
+  const charged=s.charge===CFG.SUPER.STARS;
+  if(!s.picks.length)G.plan=!G.ending&&(!G.coach||G.coach.phase==='ready')?recipe(s):null;
+  const plan=!arr.length&&!pending.length?G.plan:null;
+  const planId=plan?[plan.key,...plan.slots.map(i=>s.slots[i]?.k)].join(''):'';
+  const key=[arr.join(''),cap(s),rain,pending.map(q=>q.k).join(''),echo,preyIndex,charged,planId].join('/');
   if(force||G.queue!==key){
     G.queue=key;
+    if(plan){
+      const prompt=rowPrompt(s,plan);
+      if(prompt){$('queue').innerHTML=prompt;return;}
+    }
     if(pending.length) arr.push(...pending.map(q=>q.k));
     else if(!arr.length&&rain) arr.push('w');
-    $('queue').innerHTML=`<div id="salvo"><strong>${carrying(s)?'<span style="color:var(--gold)">ЗАЛП +35%</span>':'ЗАЛП'}</strong>`+
+    const tag=carrying(s)?'<span style="color:var(--gold)">ЗАЛП +35%</span>':charged?'СУПЕР':'ЗАЛП';
+    $('queue').innerHTML=`<div id="salvo" class="${charged?'power':''}"><strong>${tag}</strong>`+
       repeat(Math.max(arr.length,cap(s)+Number(rain)),i=>(i?icon('next'):'')+`<div class="cell ${i===preyIndex?'prey':''} ${arr[i]?(pending.length?'pending':'full'):''}">${arr[i]?snack(arr[i]):i+1}</div>`)+
       (echo?'+<div class="cell echo">'+snack(echo)+'</div>':'')+
       '</div>'+(s.picks.length?button('undo',icon('undo'),'round','Убрать последнего'):'');
@@ -1902,6 +2233,7 @@ function expression(d,gaze,blink,ouch,aiming,pleased){
   layer(ex,ey,1,1-blink,0,()=>{
     blit('eye',0,0);
     blit('pupil',gaze.dx-d*3.1,gaze.dy);
+    if(G.s?.charge>=CFG.SUPER.STARS&&!G.ending)candyStar(gaze.dx-d*3.1,gaze.dy,14,.12*d);
   });
   const a=aiming?1:0;
   ctx.beginPath();ctx.moveTo(ex-13*d,ey-39+a*11);
@@ -1916,6 +2248,9 @@ function drawHero(x,y,size,t,menu=false){
   const gaze=G.aim||prey||{x:210+sin(t*.91)*148,y:menu?240:170};
   const tilt=menu?-.052+idle*.025:clamp((gaze.x-210)*.0004,-.08,.08);
   const gulp=sin(chew*Math.PI),recoil=sin(fire*Math.PI);
+  const loaded=!menu&&s.charge===CFG.SUPER.STARS;
+  const delight=!menu&&motion?sin(Math.PI*unit((G.now-G.joy)/.49)):0;
+  const force=!menu&&motion?sin(Math.PI*unit((G.now-(G.superAt??-1))/.37)):0;
   const pet=menu&&motion?unit(1-(t-(G.petAt??-1))/.66):0;
   const happy=menu?pet>.22:!ouch&&!full&&(s.status==='clear'||G.now-G.joy<.28);
   const wink=motion?Math.max(unit(1-Math.abs(t%4.77-4.62)/.12),
@@ -1923,7 +2258,9 @@ function drawHero(x,y,size,t,menu=false){
   const eye={dx:clamp((gaze.x-x)/28,-5,5),dy:menu?-1+idle*1.6:clamp((gaze.y-y)/59,-6,5)};
   // Основание не деформируем. Рывок отклоняет весь корпус, затем челюсть пружинит назад.
   const scaleY=menu?clamp(aspect,.935,1.05):clamp(aspect,.96,1.035);
-  layer(x,y+idle*2+recoil*7-gulp*4-12*sin(Math.PI*pet),size,size*scaleY,tilt+.045*sin(pet*7),()=>{
+  const lift=motion?recoil*9+force*5-gulp*6-15*delight-(loaded?5+idle*2:0):0;
+  const inhale=motion?gulp*.045-recoil*.036+delight*.044:0;
+  layer(x,y+idle*2+lift-12*sin(Math.PI*pet),size*(1-inhale*.55),size*scaleY*(1+inhale),tilt+.045*sin(pet*7),()=>{
     blit('hero',0,0);
     for(const d of [-1,1]){
       blit('cheek',d*82,18);
@@ -2004,8 +2341,10 @@ function warmNest(t,menu=false){
     shadow(x,y+off+25*k,k*25);
     sprite('egg',x,y+off-hit*14,k,a+sin(t*32)*.27*hit);
   }
+  if(!menu)chargeLight(G.s,t);
   drawHero(210,menu?382:667,menu?1.18:.766,t,menu);
   nestLayer(true,menu);
+  if(!menu)drawCharge(G.s,t);
 }
 function drawMenu(t){
   blit('roost',210,410,420,820);
@@ -2044,7 +2383,8 @@ function drawMenu(t){
   ctx.fillStyle=lower;ctx.fillRect(0,568,420,252);
 }
 // Живые эффекты привязаны к абсолютным часам волны, состояние боя от них не зависит.
-const fxLife={eat:.24,hit:.36,pop:.45,combo:.82,blast:.5,pull:.33,hurt:.56,
+const fxLife={eat:.23,hit:.4,pop:.58,combo:.87,blast:.54,pull:.33,hurt:.56,
+  star:.73,pulse:.68,super:.47,
   guard:.56,cast:.5,break:.35,spit:.21,boss:1.75,clear:CFG.END_HOLD,lost:CFG.END_HOLD};
 const splash={w:'#52eaff',z:'#ffe432',s:'#ff8bcb',p:'#ff6039',i:'#c4f6ff'};
 function clearFX(){
@@ -2055,25 +2395,36 @@ function effect(e){
   if(e.name!=='volley'&&fxLife[e.name]){
     const f={...e,end:e.at+fxLife[e.name],logged:!G.silent};
     if(f.name==='eat'){f.at=G.scene;f.end=f.at+fxLife.eat;}
-    if(f.name==='combo'&&f.hits.length){
-      // Два эффекта на одном месте (например, каток и раскол) получают разные строки.
-      const last=[...G.fx].reverse().find(a=>a.name==='combo'&&a.hits.length&&Math.abs(a.x-f.x)<120&&Math.abs(a.y-f.y)<56);
-      f.row=last&&!last.row?1:0;
+    // Считаем разных врагов, включая тех, кого добили до разлёта волны
+    // или следующим отскоком. У всех эффектов одного залпа общий счётчик.
+    if(f.volley&&(f.ids||f.hits)){
+      f.touched=G.fx.findLast(a=>a.volley===f.volley&&a.touched)?.touched||new Set();
+      for(const id of f.ids||f.hits.map(a=>a.id))f.touched.add(id);
+    }
+    if(f.name==='pop'){
+      const hit=G.fx.findLast(a=>(a.name==='blast'||a.name==='hit')&&Math.abs(a.at-f.at)<.04);
+      f.source=hit?{x:hit.x,y:hit.y}:null;
     }
     G.fx.push(f);
     if(!G.silent) log('fx.start',f.name,e.k||e.type||'');
   }
   if(!G.silent) log('event',e.name,e.k||e.type||e.list||'');
   switch(e.name){
+    case 'star':sound.play('sparkle',e.count);break;
+    case 'super':G.superAt=e.at;sound.play('power');buzz([14,18,14]);break;
+    case 'pulse':G.joy=e.at;G.shake=e.at+.28;sound.play('victoryPop');buzz([24,26,34]);break;
     case 'caught':sound.play('caught');buzz(14);break;
     case 'eat':G.chew=G.scene;sound.play('eat',e.order);buzz(7);break;
     case 'spit':if(!e.bounce) G.spat=e.at;sound.play(e.bounce?'hop':'spit');break;
     case 'volley':buzz(10);break;
     case 'hit':sound.play(e.k==='w'?'w':'hit');break;
     case 'blast':case 'combo':
-      G.joy=e.at;G.shake=e.at+.16;sound.play(e.type||e.name);buzz([13,23,18]);break;
+      if(e.name==='blast'&&e.hot)break;
+      if(e.name==='combo'&&!e.hits.length)break;
+      G.joy=e.at;G.shake=Math.max(G.shake,e.at+(e.hits?.length>=3?.214:.137));
+      sound.play(e.type||e.name);buzz(e.hits?.length>=3?[14,26,22]:12);break;
     case 'cast':if(e.k==='r'||e.k==='K') sound.play('boss');break;
-    case 'pop':if(e.streak%3===1) sound.play('pop',e.streak%8);break;
+    case 'pop':if(e.streak%3===1||e.boss)sound.play('pop',e.streak%8);break;
     case 'boss':sound.play('boss');buzz(26);break;
     case 'hurt':G.pain=e.at;G.shake=e.at+.31;sound.play('hurt');buzz([38,24,38]);break;
     case 'lost':case 'clear':sound.play(e.name);buzz(35);break;
@@ -2249,13 +2600,185 @@ function burst(x,y,r,color,u,n=9){
     else star(px,py,12*(1-u),color,a+u);
   }
 }
+// Звёзды остаются на бортике гнезда. Цвет и силуэт совпадают с летящей наградой.
+function candyStar(x,y,r,spin=0,lit=true){
+  layer(x,y,r/16,r/16,spin,()=>{
+    const pts=Array.from({length:10},(_,i)=>{
+      const a=i*Math.PI/5-Math.PI/2,d=i%2?8.7:16.5;
+      return [cos(a)*d,sin(a)*d];
+    });
+    polygon(pts.map(([a,b])=>[a,b+2.2]),lit?'#c45322':'#301e31','#472039',4.6);
+    if(!lit){
+      polygon(pts,'#54314e','#f4ac52',1.8);
+      path([pts[4],pts[5],pts[6]],'#ad665c',1.4);
+      return;
+    }
+    const g=ctx.createLinearGradient(0,-16,0,14);
+    g.addColorStop(0,'#fffbd8');g.addColorStop(.28,'#fff050');g.addColorStop(.6,'#ffd322');g.addColorStop(1,'#ff9212');
+    polygon(pts,g,'#fff3a2',2);
+    for(const i of [2,4,6,8])polygon([pts[i],pts[i+1],[0,0]],i===8?'#fffbd777':'#ff9b0a7d');
+    path([[-9,-5],[-3.4,-7],[0,-12.6]],'white',2.4);
+    circle(-3.2,-4,2,1.8,'#ffffd5');
+  });
+}
+const prizePos=count=>({x:210+34*(count-2),y:count===2?741:738});
+function chargeLight(s,t){
+  if(s.charge<CFG.SUPER.STARS||G.ending||G.coach)return;
+  const pulse=motion?.5+.5*sin(t*8):.7;
+  halo(210,685,175,'#ffac16',.85);
+  halo(210,671,128,'#fff7a1',.8);
+  for(let i=0;i<17;i++){
+    const a=3.12+3.18*(i+.1)/17,d=120+18*sin(t*4.2+i);
+    const x=210+cos(a)*(d+24),y=713+sin(a)*d*.75;
+    const c=ctx.createLinearGradient(210,702,x,y);
+    c.addColorStop(0,'#fff784');c.addColorStop(.7,'#fff9918a');c.addColorStop(1,'#fffabc00');
+    polygon([[210+cos(a-.19)*82,702+sin(a-.19)*55],[x,y],
+      [210+cos(a+.19)*82,702+sin(a+.19)*55]],c);
+  }
+  for(const d of [-1,1]){
+    star(210+139*d,667+sin(t*3)*6,12+pulse*5,'#fffbb0',t*.35);
+    star(210+115*d,631+sin(t*6)*4,8+pulse*4,'white',t*.25);
+  }
+}
+function drawCharge(s,t){
+  if(!s.combos&&!s.charge||G.ending)return;
+  const flying=G.fx.findLast(a=>a.name==='star'&&a.count===s.charge);
+  const goldNow=s.charge===CFG.SUPER.STARS;
+  for(let i=1;i<=CFG.SUPER.STARS;i++){
+    const p=prizePos(i);
+    const age=flying&&i===s.charge?G.now-flying.at:5;
+    const active=i<=s.charge&&age>=.5;
+    const pop=active?sin(unit((age-.5)*5)*Math.PI):0;
+    const size=12.4+(i===2?1.6:0)+pop*7;
+    if(active)halo(p.x,p.y,25+pop*12,'#ffc812',goldNow?.92:.65);
+    candyStar(p.x,p.y,size,.08*(i-2),active);
+    if(active&&goldNow)star(p.x+8,p.y-7,5.5+sin(7*t+i)*2,'white',.24);
+    if(pop>.01)burst(p.x,p.y-12,31,'#ffec53',unit((age-.5)*5),7);
+  }
+}
+function drawPrize(f,t){
+  const u=unit((G.now-f.at)/.5);
+  if(u>=1||!motion)return;
+  const dest=prizePos(f.count);
+  const sample=u=>{
+    const v=unit(u),k=v*v*(2-v);
+    const side=f.x<210?-1:1;
+    return {x:f.x+(dest.x-f.x)*k+side*sin(k*Math.PI)*68,
+      y:f.y+(dest.y-f.y)*k+18-18*k-26*sin(Math.PI*v)};
+  };
+  const {x,y}=sample(u);
+  for(let i=4;i>0;i--){
+    const a=sample(u-i*.038),b=sample(u-(i-1)*.038);
+    path([[a.x,a.y],[b.x,b.y]],['','#fff9d6','#ffe95cd9','#ffde4880','#ffde4844'][i],14-i*2.7);
+    if(i===2||i===4)star(a.x+sin(t*19+i)*10,a.y,6,'#fff479',.23*i);
+  }
+  halo(x,y,39,'#fff152',.79);
+  candyStar(x,y,10+10*sin(Math.PI*u),.6*sin(8*u));
+}
+function drawPulse(x,y,r,u,t){
+  const v=1-u,d=r*(1-v**4);
+  if(motion){
+    halo(x,y,d+64,'#ffd449',.6*v);
+    for(let i=0;i<18;i++){
+      const a=2.4*i, m=(d+25)*(.79+.14*(i%4));
+      const qx=x+cos(a)*m,qy=y+sin(a)*m;
+      const ray=[[x+cos(a-.09)*m*.55,y+sin(a-.09)*m*.55],[qx,qy],[x+cos(a+.09)*m*.55,y+sin(a+.09)*m*.55]];
+      ctx.save();ctx.globalAlpha=v*.63;
+      polygon(ray,i%2?'#ffffa3':'#ffb840');
+      ctx.restore();
+    }
+  }
+  ctx.save();ctx.globalAlpha=v;
+  circle(x,y,d,d,null,'#ff9f20',18*v+1);
+  circle(x,y,d-4*v,d-4*v,null,'#ffef55',11*v+1);
+  circle(x,y,d-6*v,d-6*v,null,'#fffbe9',5.5*v+1);
+  if(motion)for(let i=0;i<12;i++){
+    const a=i*Math.PI/6+.22*u;
+    const px=x+d*cos(a),py=y+d*sin(a);
+    if(i%3===0)candyStar(px,py,12*v+.1,t);
+    else star(px,py,17*v+1,'#fffbe9',a);
+  }
+  ctx.restore();
+}
+// Образ врага сначала на миг замирает в свете удара, затем вылетает из центра группы.
+// Направление задаёт точка попадания. Повторяемый разброс разводит соседние силуэты.
+function fling(f,t,u){
+  const {x,y,k,id}=f;
+  const impact=f.source||f;
+  const phase=unit((u-.053-(id%3)*.033)/.83),out=1-phase;
+  const dir=Math.abs(x-impact.x)>9?Math.sign(x-impact.x):id%2?1:-1;
+  const a=motion?phase:0, v=out**.65;
+  const leap=sin(a*Math.PI);
+  const x1=x+dir*(47+(id%5)*11)*a;
+  const y1=y-(36+id%4*11)*leap+22*a*a;
+  const size=FOES[k].r/25*(1+sin(unit(u*6)*Math.PI)*.17)*v;
+  if(u<.25)halo(x,y,48+(1-u)*7,'#fff797',unit(1-4*u)*.94);
+  if(motion&&phase>.04&&phase<.62){
+    const trail=ctx.createLinearGradient(x,y,x1,y1);
+    trail.addColorStop(0,'#ffec5500');trail.addColorStop(1,'#fffdc684');
+    path([[x,y],[x1,y1]],trail,18*v);
+  }
+  if(size>.03)sprite(f.meal?'food-'+f.meal:'foe-'+k,x1,y1,size,dir*(a*4.4+a*a),Math.min(1,1.42*v),1-.13*sin(Math.PI*unit(phase*6)));
+  if(!motion)return;
+  if(phase>.21&&phase<1){
+    const p=(phase-.21)/.79;
+    const r=15*(1-p);
+    star(x1+dir*11,y1-10,r,'#ffed3b',p*2);
+    star(x1-dir*10,y1+4,r*.61,'white',-p*3);
+  }
+  burst(x,y,f.boss?126:48,'#fff073',u,f.boss?25:6);
+}
+function feedback(t){
+  if(G.ending&&G.s.li!==9)return;
+  const list=[];
+  for(const f of G.fx){
+    if(f.name!=='combo'&&f.name!=='pulse'||f.name==='combo'&&!f.hits.length)continue;
+    const pulse=f.name==='pulse';
+    if(!pulse&&f.charged)continue;
+    const u=unit((G.now-f.at)/fxLife[f.name]),v=1-u;
+    const hits=pulse||f.type==='bounce'?f.touched.size:f.hits.length;
+    const strong=pulse||hits>=4;
+    const n=pulse?'СУПЕР!':f.type==='catch'?'+35%':RECIPES[f.type].name+'!';
+    const labelText=n+(hits>1&&f.type!=='catch'?' ×'+hits:'');
+    const color=pulse?'#fff790':recipeColor[f.type];
+    const x=clamp(f.x,116,304);
+    let y=f.y>324?f.y-83:Math.min(f.y+105,415);
+    if(G.coach?.index===2)y=Math.min(317,y);
+    if(G.coach?.index===4)y+=12;
+    if(list.some(a=>Math.abs(a.x-x)<155&&Math.abs(a.y-y)<40))y+=38;
+    if(y>460)y-=85;
+    list.push({x,y});
+    const pop=sin(unit(u*4.5)*Math.PI);
+    const scale=motion?unit(v*5)*(.96+.22*pop):1;
+    const size=pulse?34:strong?30:25;
+    const offset=motion?9-23*u:0;
+    layer(x,y+offset,scale,scale*aspect,-.063,()=>{
+      if(pulse){
+        const flare=ctx.createLinearGradient(-94,0,94,0);
+        flare.addColorStop(0,'#d3215400');flare.addColorStop(.28,'#ea1a53bd');flare.addColorStop(.72,'#e91c50bd');flare.addColorStop(1,'#d3215400');
+        polygon([[-130,-18],[-44,-21],[139,-17],[115,1],[128,23],[0,20],[-136,21],[-121,0]],flare);
+      }
+      const limit=pulse?215:strong?188:173;
+      label(labelText,0,4.2,size,pulse?'#ee701e':'#8c4052','#502441',limit);
+      label(labelText,0,0,size,color,pulse?'#8f2936':'#40213e',limit);
+      const width=Math.min(limit,ctx.measureText(labelText).width)/2+13;
+      star(-width,-2,7+2*sin(t*5),'#fffde4');star(width,1,7+2*cos(t*5),'#ffffc8');
+    });
+  }
+}
 function drawFX(t){
   // Даже при мгновенном залпе вытягивается только один язык.
   const licking=G.fx.findLast(a=>a.name==='eat'||a.name==='pull');
   for(const f of G.fx){
     const clock=f.name==='eat'?G.scene:G.now;
     const u=unit((clock-f.at)/fxLife[f.name]),v=1-u,{x,y,k}=f;
-    if(f.name==='eat'){
+    if(f.name==='star')drawPrize(f,t);
+    else if(f.name==='pulse')drawPulse(x,y,f.r,u,t);
+    else if(f.name==='super'){
+      halo(210,690,120*v+6,'#ffe351',.3*v);
+      if(motion)burst(210,690,126,'#ffec43',u,20);
+    }
+    else if(f.name==='eat'){
       const wild=f.slot>=CFG.SLOTS.length, travel=wild?unit((u-.13)/.87):u;
       const a=x+(210-x)*travel,b=y+(CFG.MOUTH.y-y)*travel-25*sin(travel*Math.PI);
       const activeTongue=f===licking;
@@ -2268,8 +2791,7 @@ function drawFX(t){
     }else if(f.name==='spit'){
       circle(x,y,7+u*24,7+u*18,null,'#fff7b6',4*v);
     }else if(f.name==='pop'){
-      sprite('foe-'+k,x+(f.id%2?1:-1)*60*u,y-59*sin(u*Math.PI),v*(f.boss?1.7:.86),u*5,v);
-      burst(x,y,f.boss?110:52,'#fff59b',u,9);
+      fling(f,t,u);
     }else if(f.name==='hit'||f.name==='blast'){
       const blast=f.name==='blast';
       const r=blast?FOOD.p.r:f.r;
@@ -2300,18 +2822,6 @@ function drawFX(t){
           star(hit.x,hit.y,19*(1-u),'#ffffc6',t*3);
         }
         ctx.globalAlpha=1;
-      }
-      const text={storm:'Разряд!',ice:'Каток!',hot:'Бабах!',crack:'Раскол!'}[f.type];
-      const c=electric?gold:f.type==='hot'?'#ffb252':'#affaff';
-      const ox=clamp(x,88,332),oy=G.coach?y+114-u*16:Math.max(121,y-38-u*32)+(f.row?35:0);
-      if(f.hits.length){
-        const scale=unit(v*5)*(.92+.26*sin(Math.min(1,u*4)*Math.PI));
-        layer(ox,oy,scale,scale*aspect,-.074,()=>{
-          const note=text+(f.hits.length>1?' ×'+f.hits.length:'');
-          label(note,0,3.8,25,'#743448','#472141',173);
-          label(note,0,0,25,c,'#40213e',173);
-          star(-91,-1,6.1+sin(t*5)*3,'#fffde4');star(89,0,7,'#fffde4');
-        });
       }
     }else if(f.name==='pull'){
       if(f===licking)drawCatch(x,y,u,true);
@@ -2399,9 +2909,10 @@ function drawFoe(e,t){
   shadow(e.x,e.y+r*.89,r*.92);
   if(low) circle(e.x,e.y+r*.4,r*1.2,r*.78,'#ff5b4a33','#ff4c4a',2);
   const tilt=e.slide>G.s.t?sin(t*14)*.39:motion?sin(6*t+e.id)*.07:0;
+  const react=motion?sin(Math.PI*hurt):0;
   const size=spawn*r/25.2;
   if(e.meal) drawWild(e,t,y,size,tilt);
-  else layer(e.x,y,size,size*aspect,tilt,()=>{
+  else layer(e.x,y-react*3,size*(1+react*.082),size*aspect*(1-react*.12),tilt+react*.11*(e.id%2?1:-1),()=>{
     if(a) circle(0,0,33+hop*3,13,'#c7fff997');
     blit('foe-'+e.k,0,0);
     if(e.armor){
@@ -2422,38 +2933,114 @@ function drawFoe(e,t){
   }
   if(alert) label('!',e.x+r*.84,y-r,24,'#ffde56');
 }
+const plateSize=s=>s.practice?1:s.li===0?1.31:s.li===1?1.16:1;
 function drawSnacks(s,t){
+  const scale=plateSize(s);
   s.slots.forEach(({x,y,k,ready},i)=>{
-    if(i>=CFG.SLOTS.length)return;
+    if(i>=CFG.SLOTS.length||s.slots[i].hidden)return;
     const picked=s.picks.includes(i);
     const float=motion?sin(3*t+i*1.8):0;
-    shadow(x,y+21,33);
-    sprite('pad',x,y+15,1.03,i%2?-.08:.07);
+    shadow(x,y+21,33*scale);
+    sprite('pad',x,y+15*scale,1.03*scale,i%2?-.08:.07);
     if(picked){if(!G.coach)path([[x-9,y+8],[x-1,y+15],[x+10,y+1]],cream,4.3);}
     else{
       const grow=unit(1-(ready-s.t)/CFG.REFILL);
       const dim=G.coach?.phase==='ready'&&!CFG.COACH.SEQUENCE[G.coach.index].includes(i);
-      sprite('food-'+k,x,y-5+float*3,(dim?.77:1.02+.032*float)*(.25+.75*grow),float*.08,grow*.78+.22);
+      sprite('food-'+k,x,y-5+float*3,(dim?.77:1.02+.032*float)*(.25+.75*grow)*scale,float*.08,grow*.78+.22);
     }
   });
 }
-function drawAim(s,t){
-  const p=G.aim;
-  if(!p||!s.picks.length) return;
-  const shots=forecast(s,p.x,p.y),q=shots[0];
-  if(!q) return;
+// Обводка и стрелка на листьях продолжают тот же рецепт, что и нижняя подсказка.
+function drawRowHint(s,t){
+  if(G.coach||G.ending||G.ai||G.aim)return;
+  const hint=rowHint(s,G.plan);
+  if(!hint)return;
+  const {slots:group,from,key}=hint;
+  const scale=plateSize(s),at=s.picks.at(-1);
+  const pul=motion?.5+.5*sin(t*4.2):.7;
+  const target=s.slots[group[0]];
+  const tone=key==='storm'?'#ffde47':recipeColor[key];
+  const r=(at==null?32:34)*scale+pul*2.7;
+  ctx.save();
+  ctx.globalAlpha=at==null?.72+.22*pul:1;
+  circle(target.x,target.y-3,r,r,null,'#533040',4.6);
+  circle(target.x,target.y-3,r,r,null,tone,3.2);
+  circle(target.x,target.y-3,r-1.6,r-1.6,null,'#fffada',1.45);
+  const a=-.75+sin(t*3)*.28;
+  star(target.x+r*cos(a),target.y-3+r*sin(a),5+pul*3,'white',a*.1);
+  ctx.restore();
+  const first=from??group[0],last=from==null?group[1]:group[0];
+  if(first!=null&&last!=null&&Math.abs(first-last)===1&&first<CFG.SLOTS.length){
+    const left=s.slots[first],right=s.slots[last],d=Math.sign(right.x-left.x);
+    const x=(left.x+right.x)/2+d*(1.9*pul+1),y=(left.y+right.y)/2-5;
+    const pts=[[x-3*d,y-5],[x+2*d,y],[x-3*d,y+5]];
+    path(pts,ink,6.6);path(pts,'#fff9c6',3.3);
+  }
+}
+// Прогоняем настоящие попадания со всеми снарядами, которые уже летят.
+// Метки и число под прицелом относятся только к выпускаемому залпу.
+function sight(s){
+  if(!G.aim||!s.picks.length)return null;
+  const shots=forecast(s,G.aim.x,G.aim.y,true);
+  const main=shots[0];
+  if(!main)return null;
+  const ids=new Set();
+  for(const q of shots){
+    for(const a of [q.aimed,...(q.reactions||[]).map(r=>r.hits),q.extra])if(a)for(const e of a)ids.add(e.id);
+  }
+  const power=shots.some(q=>q.surge);
+  const reaction=shots.find(q=>q.reaction)?.reaction;
+  const key=reaction?.type;
+  const color=power?'#ffec5a':recipeColor[key]||splash[main.k];
+  const name=RECIPES[key]?.name;
+  let text=power?'Суперзалп':name;
+  if(!text){
+    const water=shots.some(q=>q.k==='w'),ice=shots.some(q=>q.k==='i');
+    text=water?'Лужа':ice?'Холод':FOOD[main.k].name;
+  }
+  const qty=power||key==='bounce'?ids.size:reaction?.hits.length;
+  if(qty>=2)text+=' ×'+qty;
+  return {shots,main,key,color,ids,power,text};
+}
+function targeting(s,t,preview){
+  const focus=motion&&s.picks.length&&!s.hard&&s.focusUntil>G.now?unit((s.focusUntil-G.now)*3):0;
+  if(focus&&!G.coach){
+    const f=ctx.createRadialGradient(210,348,110,210,348,316);
+    f.addColorStop(0,'#00000000');f.addColorStop(1,'#0f1d4d52');
+    ctx.save();
+    ctx.globalAlpha=focus;ctx.fillStyle=f;ctx.fillRect(-6,-8,432,836);
+    ctx.restore();
+  }
+  if(!preview)return;
+  const {color,ids}=preview;
+  for(const e of s.enemies){
+    if(!ids.has(e.id))continue;
+    const r=e.r+5;
+    halo(e.x,e.y,r*1.77,color,.75);
+    circle(e.x,e.y+r*.54,r,r*.44,'#fff7b348','#553557',4.2);
+    circle(e.x,e.y+r*.54,r,r*.44,null,color,2.7);
+  }
+}
+function drawAim(s,t,preview){
+  if(!preview)return;
+  const {shots,main:q,color,ids,power}=preview;
   const r=reach(s,q.k);
-  circle(q.x,q.y,r,r,'#fffaba44',ink,4);
-  circle(q.x,q.y,r,r,null,'white',2.3);
+  if(power){
+    ctx.save();ctx.setLineDash([11,9]);ctx.lineDashOffset=-t*36;
+    circle(q.x,q.y,CFG.SUPER.RADIUS,CFG.SUPER.RADIUS,'#ffec632c','#ffed62',3.2);
+    ctx.restore();
+  }
+  circle(q.x,q.y,r,r,color+'22',ink,4.4);
+  circle(q.x,q.y,r,r,null,ids.size?color:'white',2.55);
   for(const shot of shots){
-    if(shot!==q&&!shot.bounces&&!shot.echo) continue;
+    if(shot!==q&&!shot.bounces&&!shot.echo)continue;
     const n=shot.bounces?9:19;
-    const a=shot.bounces?2.35:3.6;
+    const a=shot.bounces?2.45:3.6;
     for(let i=0;i<n;i++){
       const loc=lob(shot,(i+(t*3)%1)/n);
       circle(loc.x,loc.y,a,a,shot===q?cream:splash[shot.k],ink,1.45);
     }
-    if(shot!==q) circle(shot.x,shot.y,11,11,null,splash[shot.k],3);
+    if(shot!==q)circle(shot.x,shot.y,11,11,null,splash[shot.k],3);
   }
   for(const sign of [-1,1]){
     path([[q.x+sign*7,q.y],[q.x+sign*19,q.y]],ink,6);
@@ -2461,6 +3048,18 @@ function drawAim(s,t){
     path([[q.x+sign*7,q.y],[q.x+sign*19,q.y]],cream,3);
     path([[q.x,q.y+sign*7],[q.x,q.y+sign*19]],cream,3);
   }
+  if(G.coach)return;
+  // Плашка находится выше пальца. Счётчик появляется только для фактической реакции.
+  const text=preview.text;
+  ctx.font='1000 17px Nunito, sans-serif';
+  const w=Math.max(95,Math.min(186,ctx.measureText(text).width+29));
+  const top=s.enemies.some(e=>e.boss)?128:109;
+  const x=clamp(q.x,w*.5+15,405-w*.5),y=Math.max(top,q.y-Math.max(65,r+26));
+  layer(x,y,1,1,0,()=>{
+    box(-w/2,-17,w,35,17,ink,'#171735',1.8);
+    box(-w/2,-18,w,34,17,'#27204b',color,2.3);
+    label(text,0,-1,17,ids.size?color:cream,null,w-11);
+  });
 }
 function drawShot(q,now){
   if(now<q.at)return;
@@ -2536,9 +3135,11 @@ function tutorFloor(s,c,t){
       });
     }
   }
-  if(c.index<2&&!G.aim){
-    const x=c.index===1?145:last.x,y=last.y-9;
-    const rx=c.index===1?65:94,ry=42;
+  if((c.solo||c.index<2)&&!G.aim){
+    const targets=s.enemies.filter(e=>!e.meal);
+    const x=targets.reduce((sum,e)=>sum+e.x,0)/targets.length;
+    const y=targets.reduce((sum,e)=>sum+e.y,0)/targets.length;
+    const rx=Math.max(...targets.map(e=>Math.abs(e.x-x)))+35,ry=c.index===4?66:44;
     circle(x,y,rx,ry,'#ffb84e44','#a24e2966',5);
     circle(x,y,rx,ry,null,'#fffca4',2.2);
     for(const d of [-1,1]){
@@ -2552,7 +3153,7 @@ function gestureHand(s,c,t,stops){
   if(G.drag||G.aim||stops.length<2)return;
   // После первого раза даём попробовать самому. Если палец остановился,
   // пример начинается с оставшейся части жеста.
-  const gap=c.index&&!c.miss?CFG.COACH.SHOW:0;
+  const gap=c.index&&!c.miss&&!c.solo?CFG.COACH.SHOW:0;
   let elapsed=G.scene-c.last-gap;
   if(elapsed<0||!motion)return;
   const twice=stops.length===3;
@@ -2568,35 +3169,41 @@ function gestureHand(s,c,t,stops){
   const ring=up>0?unit(up*2):unit(a*2.7);
   circle(x,y,10+19*ring,10+19*ring,null,'rgba(255,255,255,'+.88*(1-ring)+')',4);
   // Кончик пальца касается края рисунка, центр и глаза остаются видны.
-  const dir=c.index===1?-1:1;
+  const dir=c.index===1||c.index===4?-1:1;
   const size=(.78+.07*cos(a*7))*(up>0?1+.16*ring:1);
   layer(x+dir*(13+5*ring),y+34+9*ring,size*dir,size*aspect,-.22*dir,()=>blit('hand',0,0),alpha);
 }
 function tutorCopy(s,c){
-  const first=c.index===0,catching=c.index===2,aimed=!!G.aim;
+  const first=c.index===0,catching=c.index===2,spring=c.index===3,fire=c.index===4,aimed=!!G.aim;
   if(c.phase==='flight'){
     const dt=s.t-c.base;
     if(catching)return dt<CFG.FLIGHT?['Пружинка сильнее на 35%','Пойманный жук усилил залп']:
-      ['Пружинка отскакивает','Бей по льду, чтобы расколоть его'];
-    if(dt<CFG.FLIGHT)return ['Капля летит первой','Последний вылетает первым'];
-    if(dt<CFG.FLIGHT+CFG.GAP)return [first?'Следом молния!':'Следом лёд!','Последний вылетает первым'];
+      c.solo?['Вот это прыжок!','Жук усиливает весь залп на 35%']:['Пружинка отскакивает','Бей по льду, чтобы расколоть его'];
+    if(spring)return ['Пружинка отскакивает','Один малыш бьёт сразу по троим'];
+    if(dt<CFG.FLIGHT)return [fire?'Перчик летит первым':'Капля летит первой','Последний вылетает первым'];
+    if(dt<CFG.FLIGHT+CFG.GAP)return [first||fire?'Следом молния!':'Следом лёд!','Последний вылетает первым'];
+    if(fire)return ['Двойной взрыв!','Молния поджигает перчик'];
     return first?['Молния бьёт по воде','Все в луже получают разряд']:
       ['Лёд заморозил лужу','Враги скользят назад'];
   }
   const next=lessonNext(s,c);
   let title,sub;
   if(catching){
-    title=next!==null?'Хватай жука в кольце':aimed?'Отпусти!':'Теперь на лёд!';
-    sub=next!==null?'Смахни его прямо на каток':'Пружинка расколет каток';
+    title=next!==null?'Хватай жука в кольце':aimed?'Отпусти!':c.solo?'Веди его на врагов':'Теперь на лёд!';
+    sub=next!==null?(c.solo?'Перетащи на соседей слева':'Смахни его прямо на каток'):
+      c.solo?'Он усилит весь залп на 35%':'Пружинка расколет каток';
+  }else if(spring){
+    title=next!==null?'Возьми пружинку':aimed?'Отпусти!':'Веди на среднего врага';
+    sub=next!==null?'Отпусти на среднем враге':'Она отскочит к соседям';
   }else if(!s.picks.length){
-    title=first?'Молния, затем капля':'Лёд, затем капля';
-    sub=first?'Проведи по ним и отпусти на стае':'Проведи справа налево и вверх';
+    title=first?'Молния, затем капля':fire?'Молния, затем перчик':'Лёд, затем капля';
+    sub=first?'Проведи по ним и отпусти на стае':fire?'Взорви перчик разрядом':'Заморозь лужу и отбрось врагов';
   }else if(next!==null){
-    title='Теперь захвати каплю';
-    sub=G.drag?'Не отрывая палец, веди к стае':'Коснись капли или веди от неё к стае';
+    title=fire?'Захвати перчик':'Захвати каплю';
+    sub=G.drag?'Веди палец дальше на стаю':'Коснись малыша, потом стаи';
   }else{
     title=aimed?'Отпусти!':G.drag?'Веди палец на стаю':'Коснись стаи';
-    sub=first?'Сначала капля, за ней молния':'Сначала капля, за ней лёд';
+    sub=fire?'Сначала перчик, затем молния':first?'Сначала капля, за ней молния':'Сначала капля, за ней лёд';
   }
   if(c.miss&&G.scene<c.until&&!G.drag)return [c.miss,sub];
   return [title,sub];
@@ -2608,7 +3215,7 @@ function lessonCard(s,c,t){
   const ready=c.phase==='ready',catching=c.index===2;
   const along=catching&&(carrying(s)||!ready&&s.t-c.base<CFG.FLIGHT);
   if(along){
-    const text=ready?(G.aim?'Отпусти!':'Веди жука на каток'):'Пружинка +35%';
+    const text=ready?(G.aim?'Отпусти!':c.solo?'Веди жука на врагов':'Веди жука на каток'):'Пружинка +35%';
     const w=ready?(G.aim?145:253):205;
     box(210-w/2,69,w,42,21,cream,'#68324b',2.4);
     label(text,210,90,20,'#502541',null,w-17);
@@ -2618,7 +3225,7 @@ function lessonCard(s,c,t){
   const accent=c.index===0?'#e98e1e':c.index===1?'#7162e5':'#e54e90';
   const wrong=ready&&c.miss&&G.scene<c.until&&!G.drag;
   const left=wrong&&motion?sin((c.until-G.scene)*37)*unit((G.scene-c.until+1.6)*6)*3:0;
-  const orderView=!catching&&((ready&&s.picks.length===2)||(!ready&&s.t-c.base<CFG.FLIGHT+CFG.GAP));
+  const orderView=!catching&&c.index!==3&&((ready&&s.picks.length===2)||(!ready&&s.t-c.base<CFG.FLIGHT+CFG.GAP));
   layer(210+left,pos,1,1,0,()=>{
     const w=360,h=71;
     const panel=ctx.createLinearGradient(0,-h/2,0,h/2);
@@ -2628,15 +3235,15 @@ function lessonCard(s,c,t){
     box(-w/2,-h/2,w,h-2,24,panel,'#58334b',2.5);
     path([[-141,-33],[141,-33]],'white',2.2);
     if(orderView){
-      const k=c.index?'i':'z';
+      const k=c.index===1?'i':'z',lead=c.index===4?'p':'w';
       const landed=!ready&&s.t-c.base>=CFG.FLIGHT;
-      const focus=!landed?'w':k;
+      const focus=!landed?lead:k;
       const pic=(key,x)=>{
         const picked=key===focus;
         circle(x,0,24,24,picked?'#ffe285':'#f2dcbb',picked?'#fa972b':'#d0a977',2.2);
         blit('food-'+key,x,0,picked?39:34,picked?43:37);
       };
-      pic('w',-143);pic(k,143);
+      pic(lead,-143);pic(k,143);
       label(title,0,-12,21,wrong?'#be3d3c':'#352344',null,221);
       label(ready?sub:'Последний вылетает первым',0,11,15.4,'#60516a',null,215);
       for(const x of [-111,111])path([[x-2,-4],[x+2,0],[x-2,4]],'#a96b2e',2.8);
@@ -2654,9 +3261,10 @@ function tutorGuide(s,c,t){
   const stops=route(s,c),next=lessonNext(s,c);
   if(!catching){
     const slots=CFG.COACH.SEQUENCE[c.index];
-    if(!s.picks.length){
-      const d=c.index?-1:1;
-      layer(c.index?250:170,550,1,1,0,()=>{
+    if(!s.picks.length&&slots.length>1){
+      const a=s.slots[slots[0]],b=s.slots[slots[1]];
+      const d=Math.sign(b.x-a.x);
+      layer((a.x+b.x)/2,(a.y+b.y)/2,1,1,0,()=>{
         const arrow=[[-3*d,-6],[3*d,0],[-3*d,6]];
         path(arrow,'#376842',7);path(arrow,'#fffbe4',3.6);
       });
@@ -2664,12 +3272,13 @@ function tutorGuide(s,c,t){
     for(const [j,i] of slots.entries()){
       const {x,y}=s.slots[i],hasIt=s.picks.includes(i),focus=next===i;
       if(focus){
-        const r=35.5+1.5*sin(t*4.7);
+        const r=35.5*plateSize(s)+1.5*sin(t*4.7);
         circle(x,y-2,r,r,null,'#90441d',6);circle(x,y-2,r,r,null,'#ffce32',4);
         circle(x,y-2,r-2.2,r-2.2,null,'#fffaca',2.2);
         star(x+27,y-25,5.9+sin(t*4)*2,'white',.25);
       }
-      const dx=x+(c.index===1?1:-1)*23,dy=y-32-(focus?sin(t*5)*1.5:0);
+      if(slots.length===1)continue;
+      const dx=x+(c.index===1||c.index===4?1:-1)*23*plateSize(s),dy=y-31*plateSize(s)-(focus?sin(t*5)*1.5:0);
       circle(dx,dy+2,13.7,13.7,'#67324b');
       circle(dx,dy,13.3,13.3,hasIt?'#16a475':focus?'#ffbe27':'#fff3cd','#56294a',2);
       if(hasIt)path([[dx-6,dy],[dx-1,dy+5],[dx+6,dy-5]],'white',3.5);
@@ -2688,7 +3297,18 @@ function tutorGuide(s,c,t){
 function guide(s,t){
   if(G.ending) return;
   if(G.coach){tutorGuide(s,G.coach,t);return;}
-  if(!G.ai&&s.li<2&&!s.catches&&s.group<5){
+  if(!G.ai&&!s.picks.length&&!s.shots.length&&s.enemies.every(e=>e.y<333)){
+    if(!s.li&&!s.supers&&s.charge===CFG.SUPER.STARS){
+      hintBar('Суперзалп готов!',418);return;
+    }
+    if(!s.li&&!s.supers&&s.charge===1&&!s.enemies.length&&G.fx.every(f=>f.name!=='star')){
+      hintBar('Ещё 2 комбо до суперзалпа',418);return;
+    }
+    if(s.li===1&&s.group===1&&s.zones.some(z=>z.ice)&&s.enemies.length){
+      hintBar('Расколи каток молнией!',408);return;
+    }
+  }
+  if(!G.ai&&s.li+1===CFG.CATCH_FROM&&!s.catches&&s.group<4){
     const prey=s.enemies.find(e=>e.meal);
     const ice=s.zones.find(z=>z.ice&&z.until>s.t+CFG.FLIGHT);
     if(carrying(s)&&s.enemies.length){
@@ -2709,8 +3329,11 @@ function guide(s,t){
       return;
     }
   }
-  if(s.t>G.hintAt&&s.t<G.hintUntil&&G.hint&&!s.picks.length&&!s.enemies.some(e=>e.meal)) hintBar(G.hint,408);
+  if(s.t>G.hintAt&&s.t<G.hintUntil&&G.hint&&!s.picks.length&&!s.enemies.some(e=>e.meal)&&!G.ai) hintBar(G.hint,408);
   else if(!G.aim&&s.picks.length&&G.scene-G.chew>2.4) hintBar('Укажи цель',116);
+  else if(!s.li&&!s.picks.length&&s.zones.some(z=>!z.ice&&z.until>s.t+CFG.FLIGHT)&&!s.shots.length&&
+    s.enemies.some(e=>s.zones.some(z=>inside(e,z,z.r)))&&s.enemies.every(e=>e.y<336)&&!G.ai)
+    hintBar('Теперь молнию в лужу!',405);
 }
 // Вылупление прямо на поле. Время от последнего попадания, без отдельных таймеров.
 function drawHatch(elapsed,t){
@@ -2763,7 +3386,7 @@ function render(){
   if(!G.ready) return;
   ctx.setTransform(sx,0,0,sy,0,0);ctx.lineCap='round';ctx.lineJoin='round';
   const s=G.s;
-  if(!s||G.screen==='menu'||G.screen==='map'||G.screen==='reset'||G.screen==='help'&&G.pauseFrom!=='pause'){
+  if(!s||G.screen==='menu'||G.screen==='map'||G.screen==='reset'||G.screen==='help'&&!['pause','game'].includes(G.pauseFrom)){
     drawMenu(motion?performance.now()/1000:0);
     return;
   }
@@ -2776,18 +3399,21 @@ function render(){
   for(const z of s.zones) drawZone(z,t);
   traceZones(t);
   dangerLine(s,t);
+  const preview=sight(s);
+  targeting(s,t,preview);
   warmNest(t);
   if(G.coach)tutorFloor(s,G.coach,t);
   drawSnacks(s,t);
+  drawRowHint(s,t);
   const ordered=s.enemies.slice().sort((a,b)=>a.y-b.y);
   for(const e of ordered) if(e.hp>0) drawFoe(e,t);
   for(const b of s.bombs){
     sprite('food-p',b.x,b.y,.62+.09*sin(t*24),sin(t*16)*.3);
     ctx.setLineDash([7,6]);circle(b.x,b.y,FOOD.p.r,FOOD.p.r,'#ff553a2a','#fb583a',2.8);ctx.setLineDash([]);
   }
-  drawAim(s,t);
+  drawAim(s,t,preview);
   for(const q of s.shots) drawShot(q,G.now);
-  drawFX(t); guide(s,t);
+  drawFX(t);feedback(t);guide(s,t);
   if(s.status==='clear' && s.li===9 && G.screen==='game') drawHatch(G.now-s.t,t);
   ctx.restore();
 }
@@ -2802,7 +3428,7 @@ function active(){
 }
 function selectSlot(i){
   const c=G.coach;
-  if(!c||lessonNext(G.s,c)===i){
+  if(!c||lessonAccepts(G.s,c,i)){
     if(take(G.s,i)&&c){c.miss='';c.last=G.scene;}
   }
   flush();hud();
@@ -2856,8 +3482,9 @@ function release(e){
     c.last=G.scene;
     if(d.saved.length===s.picks.length||d.moved&&p.y<CFG.LINE){
       const next=lessonNext(s,c);
-      c.miss=next===null?(c.index===2?'Целься в каток':'Целься в стаю'):
-        next===5?'Сначала жук в кольце':next===2?'Захвати и каплю':next===3?'Начни со льда':'Начни с молнии';
+      c.miss=next===null?(c.index===2&&!c.solo?'Целься в каток':'Целься в стаю'):
+        next===5?'Сначала жук в кольце':next===2?'Захвати и каплю':next===3?'Начни со льда':
+        next===0?(c.index===4?'Захвати перчик':'Возьми пружинку'):'Начни с молнии';
       c.until=G.scene+1.6;
       log('event','tutorial.retry',{step:c.index+1,next});
       buzz(9);
@@ -2898,7 +3525,10 @@ document.addEventListener('keydown',e=>{
   const index=Number(e.key)-1;
   if(G.screen==='evolve'&&index>=0&&index<3){pick(options(G.s)[index]);return;}
   if(!active()) return;
-  if(index>=0&&index<5)selectSlot(index);
+  if(index>=0&&index<5){
+    const visible=G.s.slots.slice(0,CFG.SLOTS.length).map((a,i)=>a.hidden?-1:i).filter(i=>i>=0);
+    if(visible[index]!=null)selectSlot(visible[index]);
+  }
   if(k==='KeyC'){
     const prey=closest(G.s,CFG.MOUTH,a=>!!a.meal);
     if(prey)selectPrey(prey);
@@ -3008,7 +3638,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?suspendGame():s
 document.addEventListener('freeze',suspendGame);
 window.addEventListener('pagehide',suspendGame);
 function debugScreen(name){
-  if(name==='tutorial'){practice('demo');return;}
+  if(/^tutorial[1-5]?$/.test(name)){practice('demo',Number(name.slice(8)));return;}
   if(name==='game'){start(0);return;}
   if(name==='hatch'){G.devRun=true;begin(createState(9));G.s.status='clear';G.s.enemies=[];tickTo(1.82);return;}
   if(name==='unlock'){unlock(true);screen('menu');return;}
@@ -3030,15 +3660,18 @@ function snapshot(){
     group:s.group,groups:LEVELS[s.li].groups.length,score:progress().score,total:progress(),
     seed:s.runSeed,catches:s.catches,holding:carrying(s),
     tutorial:G.coach?{step:G.coach.index+1,phase:G.coach.phase,mode:G.coach.mode,
+      slots:CFG.COACH.SEQUENCE[G.coach.index],solo:G.coach.solo,
       next:lessonNext(s,G.coach),target:lessonTarget(s,G.coach),scene:G.scene}:null,
+    charge:s.charge,supers:s.supers,focus:s.picks.length>0&&s.t<s.focusUntil&&!s.hard,advice:G.plan?{...G.plan,slots:[...G.plan.slots]}:null,
+    nextSlot:!G.coach&&!G.ending&&!G.ai&&!G.aim?rowHint(s,G.plan)?.slots[0]??null:null,
     enemies:s.enemies.map(({id,k,x,y,hp,armor,meal})=>({id,k,x,y,hp,armor,meal})),
-    food:s.slots.slice(0,CFG.SLOTS.length).map(({x,y,k},i)=>({x,y,k,ready:ready(s,i)})),order:order(s),shots:s.shots,
+    food:s.slots.slice(0,CFG.SLOTS.length).map(({x,y,k,hidden},i)=>({x,y,k,hidden,ready:ready(s,i)})),order:order(s),shots:s.shots,
     zones:s.zones,build:[...s.build],options:G.screen==='evolve'?options(s):[],combos:s.combos,
     aim:G.aim,auto:G.ai?.kind||false,screenSize:[cv.clientWidth,cv.clientHeight]};
 }
 window.OBZHORA={
   G,CFG,state:snapshot,drive,
-  tutorial(){practice('demo');render();return snapshot();},
+  tutorial(wave=0){practice('demo',wave);render();return snapshot();},
   play(n=1,seed=CFG.SEED){start(clamp(Math.floor(n)-1,0,9),false,seed);return snapshot();},
   goto(name){debugScreen(name);render();return snapshot();},
   speed(x=1){G.speed=clamp(x,.5,4);syncClock();return G.speed;},
